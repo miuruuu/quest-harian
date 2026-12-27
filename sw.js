@@ -1,6 +1,6 @@
 // Ambil versi terbaru kalau online, pakai simpanan kalau offline
-const CACHE = 'quest-v12';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png',
+const CACHE = 'quest-v13';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180-gelap.png', 'icon-512-gelap.png',
   'fonts/inter-tight-latin-wght-normal.woff2', 'fonts/jetbrains-mono-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener('fetch', e => {

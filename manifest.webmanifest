@@ -7,7 +7,7 @@
  "theme_color": "#cfe0fb",
  "icons": [
   {
-   "src": "icon-512.png",
+   "src": "icon-512-gelap.png",
    "sizes": "512x512",
    "type": "image/png"
   }
