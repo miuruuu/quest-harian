@@ -378,7 +378,7 @@
     </section>
     <section class="card long">
       <div class="row"><h2>Quest hari ini</h2><span class="pill mono" id="progress"></span></div>
-      <span class="dim">Ganti hari jam 03.00. Salat sunah opsional: garis tegas muakkad, putus-putus ghairu muakkad.</span>
+      <span class="dim">Ganti hari jam 03.00. Salat sunah opsional.</span>
       <ul id="list"></ul>
       <p class="dim" id="note"></p>
       <button class="btn solid add" id="addBtn">+ Tambah quest</button>
@@ -445,6 +445,8 @@
       <select id="kota"></select>
       <p class="mono" id="jamSalat"></p>
       <p class="dim">Hitungan pakai sudut Kemenag dan bisa beda 1-2 menit. Patokannya tetap adzan masjid lu.</p>
+      <p class="dim">Sunah muakkad: sebelum Subuh, sebelum dan sesudah Dzuhur, sesudah Maghrib, sesudah Isya.</p>
+      <button class="btn" id="ghairu"></button>
     </section>
     <section class="card">
       <h2>Pengingat</h2>
@@ -532,6 +534,7 @@ const CATS = {
   joy: ['Nikmatin', '<path d="M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/>']
 };
 // Sunah rawatib yang nempel ke salat wajib: [kapan, muakkad]. Subuh dan Ashar memang ga punya yang sesudah.
+// Defaultnya cuma muakkad yang tampil, ghairu muakkad dinyalain di kartu Jam salat.
 const SUNAH = {
   Subuh: [['sebelum', true]],
   Dzuhur: [['sebelum', true], ['sesudah', true]],
@@ -1481,13 +1484,14 @@ function renderList() {
       const box = el('div', 'sunah');
       box.append(el('small', '', 'Sunah 2 rakaat'));
       for (const [when, muakkad] of SUNAH[h.salat]) {
-        const key = h.id + ':' + when, b = el('button', muakkad ? 'muakkad' : '', when === 'sebelum' ? 'Sebelum' : 'Sesudah');
+        const key = h.id + ':' + when, b = el('button', muakkad ? 'muakkad' : '', (when === 'sebelum' ? 'Sebelum ' : 'Sesudah ') + h.salat);
+        if (!muakkad && !state.ghairu && !log?.sunah?.includes(key)) continue;
         b.setAttribute('aria-pressed', !!state.log[dayKey()]?.sunah?.includes(key));
         b.setAttribute('aria-label', 'Sunah 2 rakaat ' + when + ' ' + h.name + (muakkad ? ', muakkad' : ', ghairu muakkad'));
         b.onclick = () => { const r = b.getBoundingClientRect(); toggle(key, { x: r.x + r.width / 2, y: r.y + 16 }); };
         box.append(b);
       }
-      mid.append(box);
+      if (box.childElementCount > 1) mid.append(box);
     }
     const check = el('button', 'check');
     check.setAttribute('aria-pressed', ok);
@@ -1809,6 +1813,7 @@ function render() {
   }));
 
   $('kota').value = state.kota;
+  $('ghairu').textContent = state.ghairu ? 'Sembunyiin ghairu muakkad' : 'Tampilin juga ghairu muakkad';
   $('jamSalat').textContent = state.habits.filter(h => h.salat).map(h => h.salat + ' ' + h.time.replace(':', '.')).join(' · ');
 
   renderList();
@@ -1994,6 +1999,7 @@ $('kota').onchange = e => {
   navigator.geolocation.getCurrentPosition(p => { state.loc = [p.coords.latitude, p.coords.longitude].map(v => Math.round(v * 100) / 100); pick('Lokasi HP'); }, fail, { timeout: 10000 });
 };
 
+$('ghairu').onclick = () => { state.ghairu = !state.ghairu; save(); render(); toast(state.ghairu ? 'Tambah: sebelum Ashar, Maghrib, Isya' : 'Cuma yang muakkad'); };
 $('cekOk').onclick = () => { state.cekBulan = dayKey().slice(0, 7); save(); render(); toast('Sip, dicek lagi bulan depan'); };
 
 /* Navigasi dan cadangan */
