@@ -185,6 +185,7 @@
   .missed .title em { color:var(--red); }
   .why summary { min-height:44px; display:flex; align-items:center; color:var(--blue); font-size:14px; font-weight:800; cursor:pointer; list-style:none; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px; overflow-wrap:anywhere; }
   .why summary::-webkit-details-marker { display:none; }
+  .tag { display:block; width:max-content; margin-bottom:3px; padding:1px 6px; background:var(--red); color:#fff; font:700 11px var(--mono); transform:rotate(-1.5deg); }
   .pair { display:flex; align-items:center; gap:2px; }
   .nope { display:grid; place-items:center; width:40px; height:44px; }
   .nope svg { width:17px; height:17px; stroke:var(--red); stroke-width:2.6; }
@@ -351,6 +352,13 @@
       <summary><span><span class="dim" id="duelInfo"></span><b id="duelName"></b></span></summary>
       <div id="duelBody"></div>
     </details>
+    <details class="card advice" id="misi">
+      <summary><span><span class="dim" id="misiInfo"></span><b>Misi penting: dada lebih rata</b></span></summary>
+      <ul id="misiList"></ul>
+      <button class="btn" id="ukur">Catat lingkar pinggang</button>
+      <p>Lemak dada ga bisa dibakar sendirian. Yang jalan itu lemak badan turun pelan-pelan sambil otot dadanya dibentuk. Makan tetap cukup, jangan diet ekstrem.</p>
+      <p><b>Cek ke dokter dulu kalau</b> ada benjolan kenyal atau keras di belakang puting, cuma di satu sisi, nyeri, keluar cairan, atau cepat membesar. Itu bisa kelenjar, dan kelenjar ga hilang lewat olahraga.</p>
+    </details>
     <details class="card advice" id="cek" hidden>
       <summary><span><span class="dim">Awal bulan</span><b>Cek target 2027</b></span></summary>
       <p>Masih pas targetnya? Ketuk buat ganti.</p>
@@ -490,6 +498,7 @@
         <option value="daily">Setiap hari</option>
         <option value="weekday">Senin sampai Jumat</option>
         <option value="monthu">Senin dan Kamis</option>
+        <option value="saturday">Sabtu</option>
         <option value="friday">Jumat</option>
         <option value="sunday">Minggu</option>
         <option value="once">Sekali aja</option>
@@ -684,6 +693,13 @@ function upgrade(s) {
     if (q) q.time = '04:55';
     s.v11 = true;
   }
+  // Versi 12: misi dada, gabungan latihan, jalan, dan minuman tawar
+  if (!s.v12) {
+    s.habits.push({ id: s.next++, name: 'Latihan dada 15 menit', time: '16:00', repeat: 'saturday', cat: 'body', dada: true, penting: true },
+      { id: s.next++, name: 'Minum tawar aja seharian', time: '20:45', repeat: 'daily', cat: 'body', tawar: true, penting: true });
+    s.habits.forEach(h => { if (h.walk || h.strength) h.penting = true; });
+    s.v12 = true;
+  }
   s.rewards ||= [{ id: 1, name: 'Nonton 1 episode bonus', cost: 10 }, { id: 2, name: 'Jajan favorit', cost: 30 }];
   s.goals ||= [
     { id: 'job', name: 'Kerja atau penghasilan', action: 'Lamar 2–3 per hari kerja', target: 'Interview pertama di Februari' },
@@ -828,12 +844,19 @@ function forecast() {
   return best;
 }
 
+// Porsi latihan dada ngikut tingkat jalur Saitama
+function chestPlan() {
+  const [push, , , row] = strengthPlan().moves;
+  return [[push[0], 'push-up'], [Math.min(34, push[0] + 3), 'push-up tangan di kursi'], [row[0], 'tekan ransel sambil tiduran'], row];
+}
+
 function visible() {
   const k = dayKey(), day = dayDate().getDay();
   return state.habits.filter(h => {
     if (h.repeat === 'weekday') return day > 0 && day < 6;
     if (h.repeat === 'monthu') return day === 1 || day === 4;
     if (h.repeat === 'friday') return day === 5;
+    if (h.repeat === 'saturday') return day === 6 && !(h.dada && k === RACE);
     if (h.repeat === 'sunday') return day === 0;
     // Tugas sekali tetap muncul sampai dikerjakan
     if (h.repeat === 'once') return !Object.keys(state.log).some(d => d !== k && state.log[d].done.includes(h.id));
@@ -968,7 +991,7 @@ function icsFile() {
   for (const h of state.habits) {
     if (!h.time || h.repeat === 'once') continue;
     // Mulai di hari yang cocok; jam 00.00-02.59 jatuhnya di tanggal berikutnya
-    const shift = clock(h.time) >= 1440 ? 1 : 0, on = { weekday: [1, 2, 3, 4, 5], monthu: [1, 4], friday: [5], sunday: [0] }[h.repeat];
+    const shift = clock(h.time) >= 1440 ? 1 : 0, on = { weekday: [1, 2, 3, 4, 5], monthu: [1, 4], friday: [5], saturday: [6], sunday: [0] }[h.repeat];
     let ahead = 0;
     while (on && !on.includes(dayDate(-ahead).getDay())) ahead++;
     const day = ymd(dayDate(-ahead - shift)).replace(/-/g, '');
@@ -1393,7 +1416,7 @@ function fight(foe, dead, force) {
 }
 
 const BOSSES = ['Raja Rebahan', 'Si Begadang', 'Tuan Nanti Aja', 'Monster Scroll', 'Si Gengsi', 'Si Ngegas', 'Tikus Cuan', 'Perut Karung'];
-const REPEAT = { daily: 'Setiap hari', weekday: 'Hari kerja', monthu: 'Senin dan Kamis', friday: 'Jumat', sunday: 'Minggu', once: 'Sekali aja' };
+const REPEAT = { daily: 'Setiap hari', weekday: 'Hari kerja', monthu: 'Senin dan Kamis', friday: 'Jumat', saturday: 'Sabtu', sunday: 'Minggu', once: 'Sekali aja' };
 
 const CROSS = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3l12 11M14 2L3 14"/></svg>';
 const TICK = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 5L14 2"/></svg>';
@@ -1441,9 +1464,11 @@ function renderList() {
       extra.push(box);
     };
     if (!ok && !missed && h.cat !== 'ibadah' && state.log[dayKey(1)]?.skip?.includes(h.id)) title.append(el('span', 'porsi', 'Kemarin bolong. Hari ini versi kecilnya juga boleh.'));
+    if (h.penting && !ok && !missed) title.prepend(el('span', 'tag', 'Penting'));
+    if (h.dada) title.append(el('span', 'porsi', '3 putaran: ' + chestPlan().map(m => m.join(' ')).join(', ')));
     if (h.strength) title.append(el('span', 'porsi', '3 putaran: ' + strengthPlan().moves.map(m => m.join(' ')).join(', ')));
     if (h.walk) title.append(el('span', 'porsi', gapDays(dayKey(), RACE) === 0 ? 'Hari ini JAKIM 10K. Mulai pelan, selingin jalan.' : 'Hari ini: ' + STAGES[todayStage()].toLowerCase()));
-    if ((h.walk || h.strength) && !ok && !missed) {
+    if ((h.walk || h.strength || h.dada) && !ok && !missed) {
       const box = el('div', 'acts');
       if (h.walk) {
         const go = el('button', 'link', 'Buka timer');
@@ -1655,6 +1680,18 @@ function renderDuel() {
   body.replaceChildren(...parts);
 }
 
+/* Misi dada: hitungan minggu ini, Senin sampai Minggu */
+function renderMisi() {
+  const since = (dayDate().getDay() + 6) % 7, days = Array.from({ length: since + 1 }, (_, i) => dayKey(i));
+  const hit = f => days.reduce((n, k) => n + state.habits.filter(h => f(h) && state.log[k]?.done.includes(h.id)).length, 0);
+  const rows = [['Jalan atau lari', hit(h => h.walk), 5], ['Latihan otot dan dada', hit(h => h.strength || h.dada), 3], ['Hari tanpa minuman manis', hit(h => h.tawar), 5]];
+  $('misiInfo').textContent = 'Minggu ini · ' + rows.filter(r => r[1] >= r[2]).length + '/3 target';
+  const cm = Object.entries(state.ukur || {}).sort(([a], [b]) => a < b ? -1 : 1), koma = v => String(v).replace('.', ',');
+  const diff = cm.length > 1 ? Math.round((cm.at(-1)[1] - cm[0][1]) * 10) / 10 : 0;
+  $('misiList').replaceChildren(...rows.map(([name, n, need]) => line(el('span', '', name), el('span', n >= need ? 'pill mono' : 'mono', n + '/' + need))),
+    line(el('span', '', 'Lingkar pinggang'), el('span', 'mono', !cm.length ? 'Belum diukur' : koma(cm.at(-1)[1]) + ' cm' + (diff ? ' (' + (diff > 0 ? '+' : '') + koma(diff) + ')' : ''))));
+}
+
 /* Quest tutup tahun, 25 sampai 31 Desember */
 const TUTUP = ['Tulis semua isi kepala: pikiran, ide, tugas', 'Rapiin file HP dan bikin cadangan', 'Beresin satu sudut kamar', 'Hubungin satu orang yang udah lama mau disapa'];
 function renderTutup() {
@@ -1820,6 +1857,7 @@ function render() {
   renderCal();
   renderGoals();
   renderDuel();
+  renderMisi();
   renderTutup();
   renderCek();
   renderSurat();
@@ -2000,6 +2038,14 @@ $('kota').onchange = e => {
 };
 
 $('ghairu').onclick = () => { state.ghairu = !state.ghairu; save(); render(); toast(state.ghairu ? 'Tambah: sebelum Ashar, Maghrib, Isya' : 'Cuma yang muakkad'); };
+$('ukur').onclick = () => {
+  const raw = prompt('Lingkar pinggang dalam cm, diukur sejajar pusar. Cukup 2 minggu sekali.');
+  if (raw === null) return;
+  const v = Math.round(parseFloat(raw.replace(',', '.')) * 10) / 10;
+  if (!(v >= 40 && v <= 200)) return toast('Isi angka cm, misalnya 86');
+  (state.ukur ||= {})[dayKey()] = v;
+  save(); render(); toast('Tercatat');
+};
 $('cekOk').onclick = () => { state.cekBulan = dayKey().slice(0, 7); save(); render(); toast('Sip, dicek lagi bulan depan'); };
 
 /* Navigasi dan cadangan */
