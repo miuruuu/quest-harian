@@ -116,10 +116,16 @@
   .porsi { display:block; margin-top:3px; font-size:13.5px; line-height:1.4; }
   .acts { display:flex; flex-wrap:wrap; gap:0 18px; }
   .acts .link { min-height:44px; }
-  .track { padding:14px 0; border-bottom:2px dashed #12111066; }
+  .track summary { display:flex; align-items:center; gap:12px; min-height:48px; cursor:pointer; list-style:none; }
+  .track summary::-webkit-details-marker { display:none; }
+  .track summary .mono { margin-left:auto; }
+  .track summary::after { content:'+'; width:18px; text-align:center; font:900 24px/1 var(--sans); }
+  .track[open] summary::after { content:'–'; }
+  .track { padding:6px 0; border-bottom:2px dashed #12111066; }
   .track b { font-size:17px; font-weight:800; }
   .track > span, .track small { display:block; margin-top:4px; line-height:1.45; }
   .track small { color:var(--dim); font-size:13px; }
+  .wide { grid-column:1 / -1; }
   .sunah { display:flex; flex-wrap:wrap; gap:6px 8px; margin-top:6px; }
   .sunah small { width:100%; color:var(--dim); font-size:12.5px; }
   .sunah button { min-height:44px; padding:0 11px; border:2px dashed var(--ink); background:none; color:var(--ink); font-size:13px; font-weight:700; }
@@ -347,14 +353,7 @@
 
   <div data-page="walk" class="card" hidden>
     <label for="stage">Tahap</label>
-    <select id="stage">
-      <option value="0">Jalan kencang</option>
-      <option value="1">Tahap 1: lari 1 menit, jalan 2</option>
-      <option value="2">Tahap 2: lari 2 menit, jalan 2</option>
-      <option value="3">Tahap 3: lari 3 menit, jalan 1</option>
-      <option value="4">Tahap 4: lari 5 menit, jalan 1</option>
-      <option value="5">Tahap 5: lari terus</option>
-    </select>
+    <select id="stage"></select>
     <div class="phase" id="phase"></div>
     <div class="clock" id="clock"></div>
     <div class="rule"><i id="walkBar"></i></div>
@@ -402,8 +401,15 @@
     </section>
     <section class="card"><h2>Pencapaian</h2><ul id="badges"></ul></section>
     <section class="card">
+      <h2>Jam salat</h2>
+      <label for="kota">Kota</label>
+      <select id="kota"></select>
+      <p class="mono" id="jamSalat"></p>
+      <p class="dim">Hitungan pakai sudut Kemenag dan bisa beda 1-2 menit. Patokannya tetap adzan masjid lu.</p>
+    </section>
+    <section class="card">
       <h2>Pengingat</h2>
-      <p class="dim">Bikin file jadwal berulang dengan alarm buat app Kalender di iPhone. Kalau jamnya diubah, hapus jadwal lama dulu baru pasang lagi.</p>
+      <p class="dim">Bikin file jadwal berulang dengan alarm buat app Kalender di iPhone. Kalau jamnya diubah, hapus jadwal lama dulu baru pasang lagi. Jam salat geser pelan-pelan, jadi pasang ulang tiap bulan.</p>
       <button class="btn" id="remind">Pasang di Kalender</button>
     </section>
     <section class="card">
@@ -511,6 +517,27 @@ const SINS = [
 const sinAt = m => SINS.findLastIndex(s => m >= s.from);
 const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0');
 const sinHours = i => hhmm(SINS[i].from) + '-' + hhmm(SINS[i + 1]?.from ?? 1620);
+const SALAT_SIN = { Subuh: 0, Dzuhur: 2, Ashar: 4, Maghrib: 5, Isya: 5 };
+const sinOf = h => h?.salat ? SALAT_SIN[h.salat] : sinAt(h?.time ? clock(h.time) : nowMins());
+const CITIES = {
+  Ambon: [-3.70, 128.18], Balikpapan: [-1.24, 116.85], 'Banda Aceh': [5.55, 95.32], Bandung: [-6.92, 107.61], Banjarmasin: [-3.32, 114.59], Bekasi: [-6.24, 107.00],
+  Bogor: [-6.60, 106.80], Denpasar: [-8.65, 115.22], Depok: [-6.40, 106.82], Jakarta: [-6.19, 106.83], Jayapura: [-2.53, 140.72], Kupang: [-10.18, 123.60],
+  Makassar: [-5.14, 119.42], Malang: [-7.98, 112.63], Manado: [1.49, 124.84], Mataram: [-8.58, 116.12], Medan: [3.59, 98.67], Padang: [-0.95, 100.35],
+  Palembang: [-2.99, 104.76], Pekanbaru: [0.51, 101.45], Pontianak: [-0.03, 109.33], Semarang: [-6.97, 110.42], Surabaya: [-7.26, 112.75], Tangerang: [-6.18, 106.63], Yogyakarta: [-7.80, 110.37]
+};
+// Sudut Kemenag: Subuh -20, Isya -18, Ashar bayangan 1x, ditambah ihtiyat 2 menit
+function prayerTimes(date, [lat, lon]) {
+  const r = Math.PI / 180, tz = -date.getTimezoneOffset() / 60;
+  const n = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12 - tz) / 864e5 - 10957.5;
+  const g = (357.529 + .98560028 * n) * r, L = 280.459 + .98564736 * n;
+  const lam = (L + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, e = (23.439 - 3.6e-7 * n) * r;
+  const dec = Math.asin(Math.sin(e) * Math.sin(lam)), ra = Math.atan2(Math.cos(e) * Math.sin(lam), Math.cos(lam)) / r;
+  const eqt = ((L - ra) % 360 + 540) % 360 - 180, noon = 12 + tz - lon / 15 - eqt / 15;
+  const arc = alt => Math.acos((Math.sin(alt * r) - Math.sin(lat * r) * Math.sin(dec)) / (Math.cos(lat * r) * Math.cos(dec))) / r / 15;
+  const asr = Math.atan(1 / (1 + Math.tan(Math.abs(lat * r - dec)))) / r;
+  const t = h => { const m = Math.ceil(h * 60 + 2 - .01); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  return { Subuh: t(noon - arc(-20)), Dzuhur: t(noon + .02), Ashar: t(noon + arc(asr)), Maghrib: t(noon + arc(-.95)), Isya: t(noon + arc(-18)) };
+}
 const icon = c => `<span class="ico ${c}"><svg viewBox="0 0 24 24">${CATS[c][1]}</svg></span>`;
 
 // Format lama (cuma daftar quest) ditambah jam, pengulangan, dan jadwal contoh, sekali saja
@@ -607,6 +634,14 @@ function upgrade(s) {
     h.strength = true;
     s.v10 = true;
   }
+  // Versi 11: jam salat dihitung per kota, kecuali kalau pernah diubah sendiri
+  if (!s.v11) {
+    const base = { Subuh: '04:15', Dzuhur: '11:55', Ashar: '15:20', Maghrib: '18:10', Isya: '19:25' };
+    s.kota = s.habits.every(h => !h.salat || h.time === base[h.salat]) ? 'Jakarta' : 'Manual';
+    const q = s.habits.find(h => /^Baca Al-Qur/.test(h.name) && h.time === '04:35');
+    if (q) q.time = '04:55';
+    s.v11 = true;
+  }
   s.rewards ||= [{ id: 1, name: 'Nonton 1 episode bonus', cost: 10 }, { id: 2, name: 'Jajan favorit', cost: 30 }];
   s.goals ||= [
     { id: 'job', name: 'Kerja atau penghasilan', action: 'Lamar 2–3 per hari kerja', target: 'Interview pertama di Februari' },
@@ -657,13 +692,28 @@ const adzanCount = k => Object.values(state.log[k]?.datang || {}).filter(v => v 
 // Versi 5 menit dihitung setengah XP
 const totalXp = () => Object.keys(state.log).reduce((n, k) => {
   const l = state.log[k];
-  return n + count(k) * 10 + (isFull(k) ? 20 : 0) - (l.mini?.length || 0) * 5 + Object.values(l.datang || {}).reduce((x, v) => x + DATANG[v][1], 0);
+  return n + count(k) * 10 + (isFull(k) ? 20 : 0) - (l.mini?.length || 0) * 5 + Object.keys(l.push || {}).length * 5 + Object.values(l.datang || {}).reduce((x, v) => x + DATANG[v][1], 0);
 }, 0);
 const coins = () => Math.max(0, allDone() + Object.keys(state.log).reduce((n, k) => n + adzanCount(k), 0) - state.spent);
+
+// Jam salat diperbarui sekali tiap ganti hari atau ganti kota
+function applyPrayer() {
+  const spot = state.kota === 'Lokasi HP' ? state.loc : CITIES[state.kota], stamp = dayKey() + state.kota + (spot || '');
+  if (!spot || state.salatDay === stamp) return;
+  const times = prayerTimes(dayDate(), spot);
+  state.habits.forEach(h => { if (h.salat) h.time = times[h.salat]; });
+  state.salatDay = stamp;
+  save();
+}
 
 /* Jalur latihan: dihitung ulang dari catatan sebelum hari ini, jadi porsi hari ini ga berubah di tengah jalan */
 const RUN_DAYS = [2, 5, 0];
 const STAGES = ['Jalan 30 menit', 'Lari 1 menit, jalan 2', 'Lari 2 menit, jalan 2', 'Lari 3 menit, jalan 1', 'Lari 5 menit, jalan 1', 'Lari pelan 20 menit'];
+// Lari panjang hari Minggu, naik paling banyak 10% tiap minggu
+const LONG = [22, 24, 26, 28, 30, 33, 36, 39, 42, 46, 50, 55, 60];
+STAGES.push(...LONG.map(m => 'Lari panjang ' + m + ' menit'));
+const LAST = STAGES.length - 1;
+const gapDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const sessions = (flag, before) => {
   const h = state.habits.find(h => h[flag]);
   return !h ? [] : Object.keys(state.log).sort().filter(k => k < before && state.log[k].done.includes(h.id) && !state.log[k].mini?.includes(h.id))
@@ -676,21 +726,62 @@ function strengthPlan(before = dayKey()) {
   const up = (from, by) => Math.min(34, from + step * by);
   return { step, moves: [[up(5, 1), 'push-up'], [up(10, 2), 'squat'], [up(10, 2), 'sit-up'], [up(8, 1), 'tarikan ransel']] };
 }
-// Tahap 0 naik kalau ada 10 sesi dalam 14 hari; tahap lari naik tiap 6 sesi. Sesi berat bikin turun dan ngulang hitungan.
-function runPlan(before = dayKey()) {
-  let stage = 0, good = [];
-  const recent = k => good.filter(g => Date.parse(k) - Date.parse(g) < 14 * 864e5);
-  for (const x of sessions('walk', before)) {
-    if (x.feel === 'berat') { stage = Math.max(0, stage - 1); good = []; continue; }
-    if (x.stage < stage) continue;
-    good.push(x.k);
-    if (!stage) good = recent(x.k);
-    if (stage < 5 && good.length >= (stage ? 6 : 10)) { stage++; good = []; }
-  }
-  if (!stage) good = recent(before);
-  return { stage, good: good.length, need: stage ? 6 : 10 };
+// Tahap 0 naik kalau ada 10 sesi dalam 14 hari, tahap 1-4 tiap 6 sesi lari, tahap 5 habis 2 sesi,
+// sesudah itu satu lari panjang per minggu. Sesi berat atau bolong 3 minggu bikin turun.
+const needOf = stage => stage === 0 ? 10 : stage < 5 ? 6 : stage === 5 ? 2 : 1;
+function planner() {
+  const p = { stage: 0, good: [], run: null, long: null, runs: [] };
+  const rest = k => {
+    const drop = p.stage && p.run ? Math.floor(gapDays(p.run, k) / 21) : 0;
+    if (drop) { p.stage = Math.max(1, p.stage - drop); p.good = []; p.run = k; }
+    // Lari panjang ga boleh lebih dari 10% di atas lari terlama 30 hari terakhir
+    p.runs = p.runs.filter(r => gapDays(r[0], k) <= 30);
+    const cap = Math.max(20, ...p.runs.map(r => r[1])) * 1.101;
+    while (p.stage > 5 && LONG[p.stage - 6] > cap) { p.stage--; p.good = []; }
+  };
+  p.feed = x => {
+    rest(x.k);
+    if (x.stage) { p.run = x.k; p.runs.push([x.k, x.stage > 5 ? LONG[x.stage - 6] : 20]); }
+    if (x.feel === 'berat') { p.stage = Math.max(0, p.stage - 1); p.good = []; return; }
+    if (x.stage < p.stage) return;
+    if (p.stage > 5) {
+      if (p.long && gapDays(p.long, x.k) < 5) return;
+      p.long = x.k;
+    }
+    p.good.push(x.k);
+    if (!p.stage) p.good = p.good.filter(g => gapDays(g, x.k) < 14);
+    if (p.stage < LAST && p.good.length >= needOf(p.stage)) { p.stage++; p.good = []; p.run = x.k; }
+  };
+  p.settle = k => { rest(k); if (!p.stage) p.good = p.good.filter(g => gapDays(g, k) < 14); return p; };
+  return p;
 }
-const todayStage = () => RUN_DAYS.includes(dayDate().getDay()) ? runPlan().stage : 0;
+function runPlan(before = dayKey()) {
+  const p = planner();
+  sessions('walk', before).forEach(p.feed);
+  p.settle(before);
+  return { stage: p.stage, good: p.good.length, need: needOf(p.stage), p };
+}
+// Menu lari satu hari: Minggu panjang, Selasa dan Jumat pendek, menjelang lomba dikurangin
+function stageOn(k, stage) {
+  const left = gapDays(k, RACE), day = new Date(k + 'T12:00').getDay();
+  if (!RUN_DAYS.includes(day) || left === 0 || left === 1) return 0;
+  if (left > 0 && left < 7) return Math.min(stage, 5);
+  if (left > 0 && left < 13) return Math.min(stage, 9);
+  return day === 0 || stage < 6 ? stage : stage > 12 ? 10 : 5;
+}
+const todayStage = () => stageOn(dayKey(), runPlan().stage);
+// Kalau mulai hari ini rutin terus, lari terpanjang sebelum lomba berapa menit
+function forecast() {
+  const { p } = runPlan();
+  let best = 0;
+  for (let i = 0, k = dayKey(); gapDays(k, RACE) > 0; k = dayKey(-++i)) {
+    p.settle(k);
+    const stage = stageOn(k, p.stage);
+    best = Math.max(best, stage);
+    p.feed({ k, stage });
+  }
+  return best;
+}
 
 function visible() {
   const k = dayKey(), day = dayDate().getDay();
@@ -921,7 +1012,7 @@ function toggle(key, at, mini) {
     return;
   }
   if (h?.walk && list === 'done') t.stage = state.stage;
-  strike(t, key, sinAt(h?.time ? clock(h.time) : nowMins()), () => {
+  strike(t, key, sinOf(h), () => {
     t[list] = [...t[list], key];
     if (mini) t.mini = [...(t.mini || []), key];
   }, mini ? '+5 XP, +1 koin. Hari ini ga nol' : '+10 XP, +1 koin', at);
@@ -933,6 +1024,7 @@ function forget(t, key) {
   delete t.hit[key + ':adzan'];
   if (t.datang) delete t.datang[key];
   if (t.feel) delete t.feel[key];
+  if (t.push) delete t.push[key];
   if (t.mini) t.mini = t.mini.filter(x => x !== key);
 }
 
@@ -958,6 +1050,16 @@ function setDatang(id, v, at) {
   if (old !== v) t.datang[id] = v;
   save(); render();
   if (old !== v) toast(v === 'jeda' ? 'Sebelum komat. Bonus +5 XP' : 'Tercatat');
+}
+
+// Setengah dari porsi push-up latihan, biar ringan dan ga ganggu hari latihan
+const pushReps = () => Math.max(3, Math.floor(strengthPlan().moves[0][0] / 2));
+function setPush(id) {
+  const t = today();
+  t.push ||= {};
+  if (t.push[id]) delete t.push[id];
+  else { t.push[id] = pushReps(); toast('Push-up habis salat. +5 XP'); }
+  save(); render();
 }
 
 function setFeel(id, v) {
@@ -1239,13 +1341,14 @@ function renderList() {
     ic.innerHTML = icon(h.cat);
     const title = el('button', 'title');
     const when = [h.time, h.wajib ? 'Wajib, ikut adzan' : '', h === next ? (at(h) <= mins ? 'Sekarang' : 'Berikutnya') : h.wajib ? '' : REPEAT[h.repeat]].filter(Boolean).join(' · ');
-    title.append(el('b', '', h.name), el('small', '', when), el('em', '', '+' + (10 - (mini ? 5 : 0) + (came ? DATANG[came][1] : 0)) + ' XP  +' + (came === 'adzan' ? 2 : 1) + ' koin'));
+    title.append(el('b', '', h.name), el('small', '', when), el('em', '', '+' + (10 - (mini ? 5 : 0) + (came ? DATANG[came][1] : 0) + (ok && log.push?.[h.id] ? 5 : 0)) + ' XP  +' + (came === 'adzan' ? 2 : 1) + ' koin'));
     title.onclick = () => openForm('item', h);
     const mid = el('div');
     mid.append(title);
-    // Baris pilihan kecil di bawah quest
+    // Baris pilihan kecil di bawah quest, selebar kartu
+    const extra = [];
     const choose = (label, options, now, pick) => {
-      const box = el('div', 'sunah');
+      const box = el('div', 'sunah wide');
       box.append(el('small', '', label));
       for (const [v, text] of options) {
         const b = el('button', 'muakkad', text);
@@ -1253,10 +1356,10 @@ function renderList() {
         b.onclick = () => { const r = b.getBoundingClientRect(); pick(v, { x: r.x + r.width / 2, y: r.y + 16 }); };
         box.append(b);
       }
-      mid.append(box);
+      extra.push(box);
     };
     if (h.strength) title.append(el('span', 'porsi', '3 putaran: ' + strengthPlan().moves.map(m => m.join(' ')).join(', ')));
-    if (h.walk) title.append(el('span', 'porsi', 'Hari ini: ' + STAGES[todayStage()].toLowerCase()));
+    if (h.walk) title.append(el('span', 'porsi', gapDays(dayKey(), RACE) === 0 ? 'Hari ini JAKIM 10K. Mulai pelan, selingin jalan.' : 'Hari ini: ' + STAGES[todayStage()].toLowerCase()));
     if ((h.walk || h.strength) && !ok) {
       const box = el('div', 'acts');
       if (h.walk) {
@@ -1271,7 +1374,8 @@ function renderList() {
       mid.append(box);
     }
     if ((h.walk || h.strength) && ok && !mini) choose('Tadi rasanya?', [['enteng', 'Enteng'], ['pas', 'Pas'], ['berat', 'Berat']], log.feel?.[h.id], v => setFeel(h.id, v));
-    if (h.wajib && ok) choose('Datang ke masjid', Object.entries(DATANG).map(([v, [text, xp]]) => [v, text + (xp ? ' +' + xp : '')]), came, (v, at) => setDatang(h.id, v, at));
+    if (h.wajib && ok) choose('Datang ke masjid: adzan +10, sebelum komat +5', Object.entries(DATANG).map(([v, [text]]) => [v, text]), came, (v, at) => setDatang(h.id, v, at));
+    if (h.wajib && ok) choose('Habis zikir, opsional: +5 XP', [['push', (log.push?.[h.id] || pushReps()) + ' push-up']], log.push?.[h.id] ? 'push' : '', () => setPush(h.id));
     if (h.salat) {
       const box = el('div', 'sunah');
       box.append(el('small', '', 'Sunah 2 rakaat'));
@@ -1289,7 +1393,7 @@ function renderList() {
     check.setAttribute('aria-label', 'Selesai: ' + h.name);
     check.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8l4 5L15 1"/></svg>';
     check.onclick = () => { const r = check.getBoundingClientRect(); toggle(h.id, { x: r.x + 16, y: r.y + 16 }); };
-    li.append(ic, mid, check);
+    li.append(ic, mid, check, ...extra);
     return li;
   });
 
@@ -1346,6 +1450,7 @@ const TIPS = [
 ];
 
 function render() {
+  applyPrayer();
   const tip = TIPS[Math.floor(Date.parse(dayKey()) / 864e5) % TIPS.length];
   $('tipTitle').textContent = tip[0];
   $('tipText').textContent = tip[1];
@@ -1381,7 +1486,7 @@ function render() {
 
   const sin = sinAt(nowMins()), foe = foeOf(sin);
   const doneIds = state.log[dayKey()]?.done || [], open = visible().filter(h => h.time && !doneIds.includes(h.id));
-  const counter = open.find(h => sinAt(clock(h.time)) === sin), later = open.find(h => clock(h.time) > nowMins());
+  const counter = open.find(h => sinOf(h) === sin), later = open.find(h => clock(h.time) > nowMins());
   $('foeLevel').textContent = SINS[sin].sin + ' · ' + sinHours(sin) + ' · Level ' + foe.level;
   $('bossName').textContent = BOSSES[foe.who];
   $('bossText').textContent = foe.hp + '/' + foe.max + ' HP';
@@ -1407,16 +1512,35 @@ function render() {
   $('stage').value = state.stage;
   const str = strengthPlan(), run = runPlan();
   const active = Object.keys(state.log).filter(k => state.habits.some(h => (h.walk || h.strength) && state.log[k].done.includes(h.id))).length;
+  const left = gapDays(dayKey(), RACE), best = forecast(), puasa = dayKey() >= '2027-02-08' && dayKey() <= '2027-03-09';
+  const mins = STAGES[run.stage].toLowerCase();
+  const dekuNow = left < 0 ? 'JAKIM udah lewat. Lanjut pelan-pelan aja.' : left < 13 ? 'Minggu-minggu akhir: porsinya sengaja dikurangin biar kaki seger pas lomba.'
+    : !run.stage ? 'Tiap hari jalan 30 menit.'
+    : run.stage < 6 ? 'Selasa, Jumat, Minggu: ' + mins + '. Hari lain jalan 30 menit.'
+    : 'Minggu: ' + mins + '. Selasa dan Jumat: ' + STAGES[run.stage > 12 ? 10 : 5].toLowerCase() + '. Hari lain jalan 30 menit.';
+  const dekuHow = [
+    run.stage === LAST ? 'Udah tahap terakhir.' : 'Naik ke tahap ' + (run.stage + 1) + ': ' + (run.stage > 5 ? 'beresin satu lari panjang.' : run.good + ' dari ' + run.need + (run.stage ? ' sesi lari.' : ' sesi dalam 14 hari.')),
+    left >= 13 ? 'Kalau rutin, sebelum JAKIM lari terpanjang lu ' + (best > 5 ? LONG[best - 6] : best ? 20 : 0) + ' menit.' : '',
+    'Batas waktu 10K-nya 2 jam, jadi diselingi jalan pun masih aman. Jawab Berat atau bolong 3 minggu bikin turun tahap.',
+    puasa ? 'Lagi puasa: geser latihannya ke sejam sebelum Maghrib atau sesudah buka, dan boleh turun porsi.' : ''
+  ].filter(Boolean).join(' ');
+  const pushDone = Object.values(state.log[dayKey()]?.push || {}).reduce((n, v) => n + v, 0);
+  const opened = [...document.querySelectorAll('#tracks details')].map(d => d.open);
   $('tracks').replaceChildren(...[
-    ['Saitama', 'Tingkat ' + (str.step + 1), 'Senin dan Kamis, 3 putaran: ' + str.moves.map(m => m.join(' ')).join(', ') + '.', 'Jawab Enteng, porsi berikutnya naik. Jawab Berat, turun. Berhenti nambah di 34 kali per putaran, sekitar 100 per sesi.'],
-    ['Deku', 'Tahap ' + run.stage, (run.stage ? 'Selasa, Jumat, Minggu: ' + STAGES[run.stage].toLowerCase() + '. Hari lain jalan 30 menit.' : 'Tiap hari jalan 30 menit.'), run.stage === 5 ? 'Udah tahap terakhir.' : (run.stage ? run.good + ' dari ' + run.need + ' sesi lari' : run.good + ' dari ' + run.need + ' sesi dalam 14 hari') + ' buat naik ke tahap ' + (run.stage + 1) + '. Sesi yang berat bikin turun dan ngulang hitungan.'],
+    ['Saitama', 'Tingkat ' + (str.step + 1), 'Senin dan Kamis, 3 putaran: ' + str.moves.map(m => m.join(' ')).join(', ') + '.', 'Jawab Enteng, porsi berikutnya naik. Jawab Berat, turun. Berhenti nambah di 34 kali per putaran, sekitar 100 per sesi. Push-up habis salat hari ini: ' + pushDone + '.'],
+    ['Deku', 'Tahap ' + run.stage + '/' + LAST, dekuNow, dekuHow],
     ['Asta', active + ' hari', 'Lagi males? Pilih "5 menit aja". Tetap kehitung, streak aman, dapet 5 XP.', 'Angka ini jumlah hari lu gerak dan ga pernah turun gara-gara bolong.']
-  ].map(([name, level, text, how]) => {
-    const li = el('li', 'track'), top = el('div', 'row');
+  ].map(([name, level, text, how], i) => {
+    const li = el('li'), box = el('details', 'track'), top = el('summary');
     top.append(el('b', '', 'Jalur ' + name), el('span', 'mono', level));
-    li.append(top, el('span', '', text), el('small', '', how));
+    box.append(top, el('span', '', text), el('small', '', how));
+    box.open = !!opened[i];
+    li.append(box);
     return li;
   }));
+
+  $('kota').value = state.kota;
+  $('jamSalat').textContent = state.habits.filter(h => h.salat).map(h => h.salat + ' ' + h.time.replace(':', '.')).join(' · ');
 
   renderList();
   renderCal();
@@ -1432,7 +1556,6 @@ function render() {
     return d;
   }));
 
-  const left = Math.round((Date.parse(RACE) - Date.parse(dayKey())) / 864e5);
   const span = Math.max(1, (Date.parse(RACE) - Date.parse(state.since)) / 864e5);
   $('countdown').textContent = left > 0 ? left + ' hari lagi' : left === 0 ? 'Hari ini!' : 'Udah lewat';
   $('raceBar').style.width = Math.max(0, (1 - left / span) * 100) + '%';
@@ -1492,6 +1615,7 @@ $('dlg').onclose = () => {
     obj ? Object.assign(obj, data) : state.rewards.push({ id: Date.now(), ...data });
   } else {
     const data = { name, time: $('fTime').value, repeat: $('fRepeat').value, cat: $('fCat').value };
+    if (obj?.salat && obj.time !== data.time) state.kota = 'Manual';
     obj ? Object.assign(obj, data) : state.habits.push({ id: state.next++, ...data });
     today();
   }
@@ -1513,13 +1637,14 @@ $('del').onclick = () => {
 };
 
 /* Timer jalan */
-const TOTAL = 1800;
 function phases(stage) {
   const list = [['Pemanasan, jalan santai', 300]];
-  const plan = [null, [60, 120], [120, 120], [180, 60], [300, 60]][stage];
-  if (stage === 0) list.push(['Jalan agak kencang', 1200]);
-  else if (stage === 5) list.push(['Lari pelan', 1200, true]);
-  else for (let left = 1200, run = true; left > 0; run = !run) {
+  const main = stage > 5 ? LONG[stage - 6] * 60 : 1200;
+  // Lari panjang diselingi jalan 1 menit tiap 9 menit, sekalian latihan strategi lomba
+  const plan = [null, [60, 120], [120, 120], [180, 60], [300, 60]][stage] || [540, 60];
+  if (stage === 0) list.push(['Jalan agak kencang', main]);
+  else if (stage === 5) list.push(['Lari pelan', main, true]);
+  else for (let left = main, run = true; left > 0; run = !run) {
     const s = Math.min(left, plan[run ? 0 : 1]);
     list.push(run ? ['Lari pelan', s, true] : ['Jalan', s]);
     left -= s;
@@ -1527,6 +1652,7 @@ function phases(stage) {
   list.push(['Pendinginan, jalan santai', 300]);
   return list;
 }
+const total = () => phases(state.stage).reduce((n, p) => n + p[1], 0);
 
 // Waktu dihitung dari jam, jadi tetap akurat walau tab-nya di belakang
 const elapsed = () => state.timer ? state.timer.acc + (state.timer.from ? (Date.now() - state.timer.from) / 1000 : 0) : 0;
@@ -1542,7 +1668,7 @@ async function wake(on) {
 
 function tick() {
   const e = elapsed();
-  if (state.timer && e >= TOTAL) return finish();
+  if (state.timer && e >= total()) return finish();
   const list = phases(state.stage);
   let i = 0, start = 0;
   while (i < list.length - 1 && e >= start + list[i][1]) start += list[i++][1];
@@ -1550,8 +1676,8 @@ function tick() {
   $('phase').textContent = name;
   $('phase').className = run ? 'phase run' : 'phase';
   $('clock').textContent = mmss(Math.ceil(start + length - e));
-  $('walkBar').style.width = (e / TOTAL * 100) + '%';
-  $('upNext').textContent = (list[i + 1] ? 'Habis ini: ' + list[i + 1][0] : 'Fase terakhir') + ' · sisa ' + mmss(Math.ceil(TOTAL - e));
+  $('walkBar').style.width = (e / total() * 100) + '%';
+  $('upNext').textContent = (list[i + 1] ? 'Habis ini: ' + list[i + 1][0] : 'Fase terakhir') + ' · sisa ' + mmss(Math.ceil(total() - e));
   $('start').textContent = !state.timer ? 'Mulai' : state.timer.from ? 'Jeda' : 'Lanjut';
   $('stop').disabled = !state.timer;
   $('stage').disabled = !!state.timer;
@@ -1569,7 +1695,7 @@ function finish() {
   if (walk && today().mini?.includes(walk.id)) toggle(walk.id);
   if (walk && !today().done.includes(walk.id)) toggle(walk.id);
   else save();
-  beep(523, 659, 784, 1047); toast('Sesi 30 menit beres!');
+  beep(523, 659, 784, 1047); toast('Sesi ' + Math.round(total() / 60) + ' menit beres!');
   tick();
 }
 
@@ -1584,6 +1710,16 @@ $('stop').onclick = () => {
   state.timer = null; lastPhase = null; wake(false); save(); tick();
 };
 $('stage').onchange = e => { state.stage = Number(e.target.value); save(); tick(); };
+
+$('kota').append(...[...Object.keys(CITIES), 'Lokasi HP', 'Manual'].map(c => el('option', '', c)));
+$('kota').onchange = e => {
+  const pick = kota => { state.kota = kota; save(); render(); };
+  if (e.target.value !== 'Lokasi HP') return pick(e.target.value);
+  const fail = () => { $('kota').value = state.kota; toast('Lokasi ga kebaca, pilih kota aja'); };
+  if (!navigator.geolocation) return fail();
+  // Dibulatkan sekitar 1 km dan cuma disimpan di HP ini
+  navigator.geolocation.getCurrentPosition(p => { state.loc = [p.coords.latitude, p.coords.longitude].map(v => Math.round(v * 100) / 100); pick('Lokasi HP'); }, fail, { timeout: 10000 });
+};
 
 /* Navigasi dan cadangan */
 function show(tab) {
@@ -1605,13 +1741,14 @@ $('file').onchange = async e => {
 };
 
 // Sesi yang ditinggal terlalu lama dibuang, biar ga kehitung sendiri
-if (state.timer && elapsed() > TOTAL + 600) state.timer = null;
+if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   useFreezes(); render(); tick();
   if (state.timer?.from) wake(true);
 });
+$('stage').append(...STAGES.map((t, i) => { const o = el('option', '', i ? 'Tahap ' + i + ': ' + t.toLowerCase() : t); o.value = i; return o; }));
 $('stage').value = state.stage;
 useFreezes();
 show('today'); render(); tick();
