@@ -138,7 +138,9 @@
   .week7 { display:grid; grid-template-columns:repeat(7,1fr); margin-top:16px; text-align:center; font:700 11px var(--mono); color:var(--dim); }
   .week7 i { display:grid; place-items:center; width:34px; height:34px; margin:6px auto 0; border:2.5px solid var(--ink); border-radius:var(--rough); color:var(--ink); font:800 14px var(--sans); }
   .week7 div:nth-child(2n) i { transform:rotate(4deg); } .week7 div:nth-child(3n) i { transform:rotate(-5deg); }
-  .week7 .got i { background:var(--red); color:#fff; font-size:20px; }
+  .week7 .got i { background:var(--blue); }
+  .week7 svg { width:20px; height:20px; stroke:#fff; stroke-width:3; }
+  .week7 .miss svg { stroke:var(--red); }
   .week7 .now { color:var(--ink); }
   .week7 .now i { box-shadow:0 0 0 3px var(--yellow); }
   .level { margin-top:22px; }
@@ -164,7 +166,7 @@
   .part { display:flex; justify-content:space-between; align-items:flex-end; margin-top:24px; padding-bottom:4px; border-bottom:5px solid var(--ink); }
   .part b { font-size:30px; line-height:.85; }
   .part .mono { font-weight:700; }
-  .item { position:relative; isolation:isolate; display:grid; grid-template-columns:42px 1fr 42px; gap:12px; align-items:center; padding:13px 2px; border-bottom:2px dashed #12111066; }
+  .item { position:relative; isolation:isolate; display:grid; grid-template-columns:42px 1fr auto; gap:12px; align-items:center; padding:13px 2px; border-bottom:2px dashed #12111066; }
   .item.next::before { content:''; position:absolute; inset:3px -10px; z-index:-1; background:var(--yellow); clip-path:polygon(0 8%,30% 0,68% 5%,100% 0,98% 50%,100% 94%,60% 100%,22% 95%,1% 100%,2% 55%); }
   .title { display:block; width:100%; text-align:left; overflow-wrap:anywhere; }
   .title b { display:block; font-size:16px; font-weight:800; line-height:1.25; }
@@ -176,8 +178,16 @@
   .done .title em { color:var(--dim); }
   .check { display:grid; place-items:center; width:40px; height:40px; border:3px solid var(--ink); border-radius:var(--rough); background:var(--paper); }
   .item:nth-child(2n) .check { transform:rotate(5deg); } .item:nth-child(3n) .check { transform:rotate(-6deg); }
-  .check svg { width:40px; height:40px; margin:-6px -8px 0 0; stroke:var(--red); stroke-width:3; opacity:0; overflow:visible; }
-  .done .check svg { opacity:1; }
+  .check svg { width:40px; height:40px; margin:-6px -8px 0 0; stroke:var(--blue); stroke-width:3; opacity:0; overflow:visible; }
+  .done .check svg, .missed .check svg { opacity:1; }
+  .missed .check svg { margin:0; stroke:var(--red); }
+  .missed .title b { color:var(--dim); font-weight:600; }
+  .missed .title em { color:var(--red); }
+  .why summary { min-height:44px; display:flex; align-items:center; color:var(--blue); font-size:14px; font-weight:800; cursor:pointer; list-style:none; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px; overflow-wrap:anywhere; }
+  .why summary::-webkit-details-marker { display:none; }
+  .pair { display:flex; align-items:center; gap:2px; }
+  .nope { display:grid; place-items:center; width:40px; height:44px; }
+  .nope svg { width:17px; height:17px; stroke:var(--red); stroke-width:2.6; }
 
   /* Tombol dan isian */
   .btn { padding:11px 16px; border:2.5px solid var(--ink); border-radius:var(--rough); background:var(--paper); font-weight:800; }
@@ -185,6 +195,14 @@
   .solid { border-color:var(--ink); background:var(--red); color:#fff; }
   .add { width:100%; margin-top:18px; padding:14px; font-size:17px; }
   .link { padding:6px 0; color:var(--blue); font-weight:800; font-size:14px; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px; }
+  .duel { display:grid; grid-template-columns:repeat(10,1fr); gap:5px; margin-top:12px; }
+  .duel i { display:grid; place-items:center; aspect-ratio:1; border:2px solid var(--ink); }
+  .duel svg { width:72%; height:72%; stroke:var(--red); stroke-width:3; }
+  .duel .win { background:var(--blue); } .duel .win svg { stroke:#fff; }
+  .advice .line button:first-child { min-height:44px; }
+  .advice .btn { min-height:44px; margin-top:10px; }
+  textarea { display:block; width:100%; min-height:84px; margin-top:5px; padding:10px 12px; border:2.5px solid var(--ink); border-radius:var(--rough); background:#fff; color:var(--ink); font:500 16px/1.45 var(--sans); resize:vertical; }
+  .isi { white-space:pre-wrap; overflow-wrap:anywhere; }
   label { display:block; margin-top:14px; font:700 12px var(--mono); }
   input:not([type=file]), select { width:100%; margin-top:5px; padding:10px 12px; border:2.5px solid var(--ink); border-radius:var(--rough); background:#fff; font-size:16px; }
   .line { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 0; border-bottom:2px dashed #12111066; font-weight:700; }
@@ -202,7 +220,8 @@
   .cal b { font:700 11px var(--mono); color:var(--dim); }
   .cal span { display:grid; place-items:center; width:36px; height:36px; margin:0 auto; border-radius:var(--rough); }
   .cal .got { background:var(--blue); color:#fff; font-weight:800; transform:rotate(-5deg); }
-  .cal .full { background:var(--red); transform:rotate(5deg); }
+  .cal .full { background:var(--yellow); color:var(--ink); transform:rotate(5deg); }
+  .cal .miss { background:linear-gradient(45deg,#0000 46%,var(--red) 46% 54%,#0000 54%),linear-gradient(-45deg,#0000 46%,var(--red) 46% 54%,#0000 54%); }
   .cal .ice { background:repeating-linear-gradient(115deg,var(--cyan) 0 3px,#fff 3px 6px); font-weight:800; }
   .cal .now { box-shadow:0 0 0 3px var(--ink); }
   .cal .later { color:#77736a; font-weight:500; }
@@ -328,6 +347,21 @@
       <ul id="foes"></ul>
       <p class="dim">Tujuh dosa ini daftar dari tradisi Kristen, dipakai di sini cuma sebagai tema. Jam tanpa riset gw tentuin dari jadwal lu.</p>
     </details>
+    <details class="card advice" id="duel">
+      <summary><span><span class="dim" id="duelInfo"></span><b id="duelName"></b></span></summary>
+      <div id="duelBody"></div>
+    </details>
+    <details class="card advice" id="cek" hidden>
+      <summary><span><span class="dim">Awal bulan</span><b>Cek target 2027</b></span></summary>
+      <p>Masih pas targetnya? Ketuk buat ganti.</p>
+      <ul id="cekList"></ul>
+      <button class="btn solid" id="cekOk">Udah gw cek</button>
+    </details>
+    <details class="card advice" id="tutup" hidden>
+      <summary><span><span class="dim" id="tutupInfo"></span><b>Quest tutup tahun</b></span></summary>
+      <ul id="tutupList"></ul>
+      <p class="dim">Opsional, +10 XP per quest. Kartu ini hilang sendiri habis 31 Desember.</p>
+    </details>
     <details class="card advice">
       <summary><span><span class="dim">Saran hari ini</span><b id="tipTitle"></b></span></summary>
       <p id="tipText"></p>
@@ -388,10 +422,15 @@
       <p class="dim">Fokus Januari: salat, tidur, jalan. Ketuk targetnya buat ganti.</p>
       <ul id="goals"></ul>
     </section>
+    <details class="card advice" id="surat">
+      <summary><span><span class="dim" id="suratInfo"></span><b>Surat buat Desember 2027</b></span></summary>
+      <div id="suratForm"></div>
+      <div id="suratIsi"></div>
+    </details>
     <section class="card">
       <div class="row"><button class="btn" id="prevM" aria-label="Bulan sebelumnya">‹</button><h2 id="monthName"></h2><button class="btn" id="nextM" aria-label="Bulan berikutnya">›</button></div>
       <div class="cal" id="cal"></div>
-      <p class="dim">Biru ada quest beres, merah beres semua, arsir dilindungi pelindung streak.</p>
+      <p class="dim">Biru ada quest beres, kuning beres semua, silang merah kosong seharian, arsir dilindungi pelindung streak.</p>
       <div class="row"><span>Streak mingguan</span><b id="weekStreak"></b></div>
     </section>
     <section class="card"><h2>7 hari terakhir</h2><div class="week" id="week"></div></section>
@@ -684,15 +723,18 @@ function save() {
 
 // Salat sunah ikut dihitung sebagai quest, tapi ga wajib buat 'beres semua'
 const count = k => (state.log[k]?.done.length || 0) + (state.log[k]?.sunah?.length || 0);
+// Hari yang udah lewat tanpa satu quest pun, sejak app dipakai
+const isEmpty = k => k < dayKey() && k >= state.since && !count(k) && !state.frozen[k];
 const isFull = k => state.log[k]?.done.length > 0 && state.log[k].done.length >= state.log[k].total;
 const allDone = () => Object.keys(state.log).reduce((n, k) => n + count(k), 0);
 // Datang ke masjid, dicatat sendiri sesudah salatnya dicentang
-const DATANG = { adzan: ['Pas adzan', 10], jeda: ['Sebelum komat', 5], komat: ['Pas komat', 0] };
+const DATANG = { adzan: ['Pas adzan', 10], jeda: ['Sebelum komat', 5], komat: ['Pas komat', 0], awal: ['Awal waktu', 5], akhir: ['Belakangan', 0] };
+const ALASAN = ['Lagi di luar', 'Di perjalanan', 'Kerja', 'Hujan', 'Sakit', 'Ketiduran', 'Keasyikan'];
 const adzanCount = k => Object.values(state.log[k]?.datang || {}).filter(v => v === 'adzan').length;
 // Versi 5 menit dihitung setengah XP
 const totalXp = () => Object.keys(state.log).reduce((n, k) => {
   const l = state.log[k];
-  return n + count(k) * 10 + (isFull(k) ? 20 : 0) - (l.mini?.length || 0) * 5 + Object.keys(l.push || {}).length * 5 + Object.values(l.datang || {}).reduce((x, v) => x + DATANG[v][1], 0);
+  return n + count(k) * 10 + (isFull(k) ? 20 : 0) - (l.mini?.length || 0) * 5 + Object.keys(l.push || {}).length * 5 + (l.duel?.win ? 10 : 0) + (l.tutup?.length || 0) * 10 + Object.values(l.datang || {}).reduce((x, v) => x + DATANG[v][1], 0);
 }, 0);
 const coins = () => Math.max(0, allDone() + Object.keys(state.log).reduce((n, k) => n + adzanCount(k), 0) - state.spent);
 
@@ -872,16 +914,17 @@ function goalProgress(id) {
   return '';
 }
 
+function editGoal(g) {
+  const t = prompt('Target buat "' + g.name + '"', g.target)?.trim();
+  if (t) { g.target = t.slice(0, 60); save(); render(); }
+}
 function renderGoals() {
   $('goals').replaceChildren(...state.goals.map(g => {
     const text = el('button', 'title');
     text.append(el('b', '', g.name), el('small', '', g.action), el('small', '', 'Target: ' + g.target));
     const now = goalProgress(g.id);
     if (now) text.append(el('em', '', now));
-    text.onclick = () => {
-      const t = prompt('Target buat "' + g.name + '"', g.target)?.trim();
-      if (t) { g.target = t.slice(0, 60); save(); renderGoals(); }
-    };
+    text.onclick = () => editGoal(g);
     const done = el('button', g.done ? 'btn solid mono' : 'btn mono', g.done ? 'Tercapai' : 'Belum');
     done.setAttribute('aria-pressed', !!g.done);
     done.onclick = () => { g.done = !g.done; save(); renderGoals(); if (g.done) toast('Target tercapai'); };
@@ -897,7 +940,7 @@ function renderCal() {
   const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
   for (let d = 1; d <= days; d++) {
     const k = [first.getFullYear(), String(first.getMonth() + 1).padStart(2, '0'), String(d).padStart(2, '0')].join('-');
-    const cls = [isFull(k) ? 'got full' : count(k) ? 'got' : state.frozen[k] ? 'ice' : '', k === dayKey() ? 'now' : '', k > dayKey() ? 'later' : ''];
+    const cls = [isFull(k) ? 'got full' : count(k) ? 'got' : state.frozen[k] ? 'ice' : isEmpty(k) ? 'miss' : '', k === dayKey() ? 'now' : '', k > dayKey() ? 'later' : ''];
     const cell = el('div'), dot = el('span', cls.join(' ').trim(), d);
     dot.title = count(k) + ' quest';
     cell.append(dot);
@@ -1014,6 +1057,7 @@ function toggle(key, at, mini) {
   if (h?.walk && list === 'done') t.stage = state.stage;
   strike(t, key, sinOf(h), () => {
     t[list] = [...t[list], key];
+    if (t.skip) t.skip = t.skip.filter(x => x !== key);
     if (mini) t.mini = [...(t.mini || []), key];
   }, mini ? '+5 XP, +1 koin. Hari ini ga nol' : '+10 XP, +1 koin', at);
 }
@@ -1023,6 +1067,8 @@ function forget(t, key) {
   delete t.hit[key];
   delete t.hit[key + ':adzan'];
   if (t.datang) delete t.datang[key];
+  if (t.cara) delete t.cara[key];
+  if (t.alasan) delete t.alasan[key];
   if (t.feel) delete t.feel[key];
   if (t.push) delete t.push[key];
   if (t.mini) t.mini = t.mini.filter(x => x !== key);
@@ -1041,6 +1087,26 @@ function strike(t, key, sin, apply, msg, at) {
   big ? beep(523, 659, 784, 1047) : beep(660, 880);
 }
 
+// Berjamaah atau sendiri. Ganti cara berarti waktunya diisi ulang
+const caraOf = (l, id) => l?.cara?.[id] || (l?.datang?.[id] ? 'jamaah' : '');
+function setCara(id, v) {
+  const t = today(), old = caraOf(t, id);
+  t.cara ||= {};
+  if (t.datang) delete t.datang[id];
+  delete t.hit[id + ':adzan'];
+  if (old === v) delete t.cara[id];
+  else t.cara[id] = v;
+  save(); render();
+}
+function setAlasan(id, v) {
+  const t = today();
+  v = v?.trim().slice(0, 80);
+  if (!v) return;
+  t.alasan ||= {};
+  if (t.alasan[id] === v) delete t.alasan[id];
+  else t.alasan[id] = v;
+  save(); render();
+}
 function setDatang(id, v, at) {
   const t = today(), old = t.datang?.[id];
   t.datang ||= {};
@@ -1049,7 +1115,7 @@ function setDatang(id, v, at) {
   if (old !== v && v === 'adzan') return strike(t, id + ':adzan', t.hit[id], () => t.datang[id] = v, 'Pas adzan. Bonus +10 XP, +1 koin', at);
   if (old !== v) t.datang[id] = v;
   save(); render();
-  if (old !== v) toast(v === 'jeda' ? 'Sebelum komat. Bonus +5 XP' : 'Tercatat');
+  if (old !== v) toast(v === 'jeda' ? 'Sebelum komat. Bonus +5 XP' : v === 'awal' ? 'Awal waktu. Bonus +5 XP' : 'Tercatat');
 }
 
 // Setengah dari porsi push-up latihan, biar ringan dan ga ganggu hari latihan
@@ -1326,22 +1392,35 @@ function fight(foe, dead, force) {
 const BOSSES = ['Raja Rebahan', 'Si Begadang', 'Tuan Nanti Aja', 'Monster Scroll', 'Si Gengsi', 'Si Ngegas', 'Tikus Cuan', 'Perut Karung'];
 const REPEAT = { daily: 'Setiap hari', weekday: 'Hari kerja', monthu: 'Senin dan Kamis', friday: 'Jumat', sunday: 'Minggu', once: 'Sekali aja' };
 
+const CROSS = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3l12 11M14 2L3 14"/></svg>';
+const TICK = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 5L14 2"/></svg>';
+let whyOpen = 0;
+const skipped = id => !!state.log[dayKey()]?.skip?.includes(id);
+function setSkip(id) {
+  const t = today(), on = skipped(id);
+  if (on && t.alasan) delete t.alasan[id];
+  t.skip = on ? t.skip.filter(x => x !== id) : [...(t.skip || []), id];
+  save(); render();
+  if (!on) toast('Dicatat. XP ga dikurangin');
+}
+
 function renderList() {
   const all = visible(), done = state.log[dayKey()]?.done || [];
   const items = all;
   const now = dayDate(), mins = nowMins();
   const at = h => h.time ? clock(h.time) : 9999;
-  const open = items.filter(h => !done.includes(h.id));
+  const open = items.filter(h => !done.includes(h.id) && !skipped(h.id));
   const next = open.find(h => at(h) >= mins - 60) || open[0];
 
   const rows = items.map(h => {
     const ok = done.includes(h.id), log = state.log[dayKey()], mini = ok && log.mini?.includes(h.id), came = ok && log.datang?.[h.id];
-    const li = el('li', 'item' + (h.wajib ? ' wajib' : '') + (ok ? ' done' : '') + (h === next ? ' next' : ''));
+    const missed = !ok && skipped(h.id);
+    const li = el('li', 'item' + (h.wajib ? ' wajib' : '') + (ok ? ' done' : '') + (missed ? ' missed' : '') + (h === next ? ' next' : ''));
     const ic = el('span');
     ic.innerHTML = icon(h.cat);
     const title = el('button', 'title');
     const when = [h.time, h.wajib ? 'Wajib, ikut adzan' : '', h === next ? (at(h) <= mins ? 'Sekarang' : 'Berikutnya') : h.wajib ? '' : REPEAT[h.repeat]].filter(Boolean).join(' · ');
-    title.append(el('b', '', h.name), el('small', '', when), el('em', '', '+' + (10 - (mini ? 5 : 0) + (came ? DATANG[came][1] : 0) + (ok && log.push?.[h.id] ? 5 : 0)) + ' XP  +' + (came === 'adzan' ? 2 : 1) + ' koin'));
+    title.append(el('b', '', h.name), el('small', '', when), el('em', '', missed ? (h.cat === 'ibadah' ? 'Terlewat' : 'Ga dikerjain') : '+' + (10 - (mini ? 5 : 0) + (came ? DATANG[came][1] : 0) + (ok && log.push?.[h.id] ? 5 : 0)) + ' XP  +' + (came === 'adzan' ? 2 : 1) + ' koin'));
     title.onclick = () => openForm('item', h);
     const mid = el('div');
     mid.append(title);
@@ -1358,9 +1437,10 @@ function renderList() {
       }
       extra.push(box);
     };
+    if (!ok && !missed && h.cat !== 'ibadah' && state.log[dayKey(1)]?.skip?.includes(h.id)) title.append(el('span', 'porsi', 'Kemarin bolong. Hari ini versi kecilnya juga boleh.'));
     if (h.strength) title.append(el('span', 'porsi', '3 putaran: ' + strengthPlan().moves.map(m => m.join(' ')).join(', ')));
     if (h.walk) title.append(el('span', 'porsi', gapDays(dayKey(), RACE) === 0 ? 'Hari ini JAKIM 10K. Mulai pelan, selingin jalan.' : 'Hari ini: ' + STAGES[todayStage()].toLowerCase()));
-    if ((h.walk || h.strength) && !ok) {
+    if ((h.walk || h.strength) && !ok && !missed) {
       const box = el('div', 'acts');
       if (h.walk) {
         const go = el('button', 'link', 'Buka timer');
@@ -1374,7 +1454,28 @@ function renderList() {
       mid.append(box);
     }
     if ((h.walk || h.strength) && ok && !mini) choose('Tadi rasanya?', [['enteng', 'Enteng'], ['pas', 'Pas'], ['berat', 'Berat']], log.feel?.[h.id], v => setFeel(h.id, v));
-    if (h.wajib && ok) choose('Datang ke masjid: adzan +10, sebelum komat +5', Object.entries(DATANG).map(([v, [text]]) => [v, text]), came, (v, at) => setDatang(h.id, v, at));
+    if (h.wajib && ok) {
+      const cara = caraOf(log, h.id), opsi = keys => keys.map(v => [v, DATANG[v][0]]);
+      choose('Salatnya', [['jamaah', 'Berjamaah'], ['sendiri', 'Sendiri']], cara, v => setCara(h.id, v));
+      if (cara === 'jamaah') choose('Datang: adzan +10, sebelum komat +5', opsi(['adzan', 'jeda', 'komat']), came, (v, at) => setDatang(h.id, v, at));
+      if (cara === 'sendiri') choose('Waktunya: awal waktu +5', opsi(['awal', 'akhir']), came, (v, at) => setDatang(h.id, v, at));
+    }
+    // Alasan buat dicatat aja, ga ngaruh ke XP
+    if (missed || (h.wajib && ok && (caraOf(log, h.id) === 'sendiri' || came === 'komat' || came === 'jeda'))) {
+      const why = log.alasan?.[h.id], own = why && !ALASAN.includes(why), box = el('details', 'wide why'), sum = el('summary', '', why ? 'Alasan: ' + why : 'Kasih alasan (opsional)');
+      box.open = whyOpen === h.id;
+      sum.onclick = () => whyOpen = box.open ? 0 : h.id;
+      box.append(sum);
+      choose('Pilih satu atau tulis sendiri', [...ALASAN.map(a => [a, a]), ['+', own ? 'Ubah tulisan' : 'Tulis sendiri']], own ? '+' : why, v => {
+        const text = v === '+' ? prompt('Ceritain singkat, misalnya lagi di luar dan masjidnya jauh', own ? why : '') : v;
+        if (text === null) return;
+        whyOpen = 0;
+        if (v === '+' && own && !text.trim()) return setAlasan(h.id, why);
+        if (!(v === '+' && text.trim() === why)) setAlasan(h.id, text);
+      });
+      box.append(extra.pop());
+      extra.push(box);
+    }
     if (h.wajib && ok) choose('Habis zikir, opsional: +5 XP', [['push', (log.push?.[h.id] || pushReps()) + ' push-up']], log.push?.[h.id] ? 'push' : '', () => setPush(h.id));
     if (h.salat) {
       const box = el('div', 'sunah');
@@ -1393,7 +1494,22 @@ function renderList() {
     check.setAttribute('aria-label', 'Selesai: ' + h.name);
     check.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8l4 5L15 1"/></svg>';
     check.onclick = () => { const r = check.getBoundingClientRect(); toggle(h.id, { x: r.x + 16, y: r.y + 16 }); };
-    li.append(ic, mid, check, ...extra);
+    const marks = el('div', 'pair');
+    if (missed) {
+      check.innerHTML = CROSS;
+      check.setAttribute('aria-label', 'Batalin tanda ga dikerjain: ' + h.name);
+      check.setAttribute('aria-pressed', true);
+      check.onclick = () => setSkip(h.id);
+    } else if (!ok && (at(h) <= mins || !h.time)) {
+      // Silang baru muncul kalau jam quest-nya udah lewat
+      const nope = el('button', 'nope');
+      nope.innerHTML = CROSS;
+      nope.setAttribute('aria-label', 'Ga dikerjain: ' + h.name);
+      nope.onclick = () => setSkip(h.id);
+      marks.append(nope);
+    }
+    marks.append(check);
+    li.append(ic, mid, marks, ...extra);
     return li;
   });
 
@@ -1446,8 +1562,159 @@ const TIPS = [
   ['Kabarin satu teman', 'Chat atau ketemu satu orang hari ini. Ga perlu ada urusan.'],
   ['Siapin dari malam', 'Taruh sepatu dan baju jalan di tempat yang keliatan. Pagi tinggal pakai.'],
   ['Makan yang berwarna', 'Tambah satu porsi sayur atau buah di makan siang. Ga perlu ubah semua menu sekaligus.'],
-  ['Sunscreen tetap jalan', 'Langit mendung pun UV masih tembus. Pakai lagi kalau lama di luar atau banyak keringat.']
+  ['Sunscreen tetap jalan', 'Langit mendung pun UV masih tembus. Pakai lagi kalau lama di luar atau banyak keringat.'],
+  ['Kebiasaan butuh sekitar 2 bulan', 'Di satu studi rata-ratanya 66 hari, tapi tiap orang beda jauh. Minggu ketiga masih berat itu normal.'],
+  ['Kalau X, gw Y', 'Tentuin pemicunya duluan. Contoh: kalau selesai makan siang, gw langsung buka CV.'],
+  ['Gabungin sama yang lu suka', 'Simpan podcast atau playlist favorit khusus buat pas jalan. Jalannya jadi ditungguin.'],
+  ['Satu-satu', 'Makan tanpa scroll, kerja tanpa video. Coba satu kegiatan aja hari ini.'],
+  ['Buka HP pakai tujuan', 'Tau dulu mau cari apa sebelum buka app. Langsung cari, jangan lewat beranda.'],
+  ['20 menit tanpa layar', 'Habis bangun, HP belakangan. Isi dulu sama air minum, salat, dan beberes.'],
+  ['Tunda 10 menit', 'Pengen scroll atau nambah satu game lagi? Tunggu 10 menit dulu. Sering kali pengennya lewat sendiri.'],
+  ['Bikin sesuatu', 'Edit, gambar, nulis, atau masak. Sekali sehari bikin, bukan cuma nonton.']
 ];
+
+/* Musuh 30 hari: satu kebiasaan, darahnya cuma turun kalau menang */
+const MUSUH = ['Nunda ke masjid sampai komat', 'Begadang', 'Scroll HP kelamaan'];
+const duelDays = () => Object.keys(state.log).sort().filter(k => state.log[k].duel?.id === state.musuh?.id);
+function pickFoe(name) {
+  name = name?.trim().slice(0, 60);
+  if (!name) return;
+  state.musuh = { id: (state.musuh?.id || 0) + 1, name, start: dayKey() };
+  save(); render();
+}
+function setDuel(k, win) {
+  const l = state.log[k] ||= { done: [], total: 0, hit: {}, sunah: [] };
+  if (l.duel?.win === win) delete l.duel;
+  else l.duel = { id: state.musuh.id, win };
+  save(); render();
+  if (l.duel) toast(!win ? 'Dicatat. Darahnya ga balik, besok lawan lagi' : duelDays().filter(d => state.log[d].duel.win).length >= 30 ? 'Musuhnya tumbang!' : 'Kena! -1 HP, +10 XP');
+}
+function renderDuel() {
+  const m = state.musuh, body = $('duelBody');
+  const chips = (label, list) => {
+    const box = el('div', 'sunah');
+    box.append(el('small', '', label));
+    for (const [text, run, on] of list) {
+      const b = el('button', 'muakkad', text);
+      if (on !== undefined) b.setAttribute('aria-pressed', on);
+      b.onclick = run;
+      box.append(b);
+    }
+    return box;
+  };
+  const own = () => pickFoe(prompt('Kebiasaan yang mau lu lawan 30 hari'));
+  if (!m?.name) {
+    $('duelInfo').textContent = 'Musuh 30 hari';
+    $('duelName').textContent = 'Pilih satu kebiasaan buat dilawan';
+    body.replaceChildren(el('p', '', 'Tiap hari lu menang, darahnya turun 1 dari 30. Kalah sehari, darahnya tetap.'),
+      chips('Pilih musuh', [...MUSUH.map(n => [n, () => pickFoe(n)]), ['Tulis sendiri', own]]));
+    return;
+  }
+  const days = duelDays(), wins = days.filter(k => state.log[k].duel.win).length, hp = Math.max(0, 30 - wins);
+  $('duelInfo').textContent = 'Musuh 30 hari · ' + (hp ? hp + '/30 HP' : 'tumbang');
+  $('duelName').textContent = m.name;
+  const grid = el('div', 'duel');
+  grid.setAttribute('role', 'img');
+  grid.setAttribute('aria-label', wins + ' menang, ' + (days.length - wins) + ' kalah');
+  grid.append(...days.map(k => { const w = state.log[k].duel.win, i = el('i', w ? 'win' : ''); i.innerHTML = w ? TICK : CROSS; return i; }), ...Array.from({ length: hp }, () => el('i')));
+  const ask = (label, k) => {
+    const d = state.log[k]?.duel;
+    if (d && d.id !== m.id) return el('p', 'dim', 'Hari ini udah kehitung buat musuh sebelumnya. Yang ini mulai besok.');
+    return chips(label, [['Menang', () => setDuel(k, true), d?.win === true], ['Kalah', () => setDuel(k, false), d?.win === false]]);
+  };
+  const y = dayKey(1), parts = [grid];
+  if (hp || state.log[dayKey()]?.duel?.id === m.id) parts.push(ask('Hari ini', dayKey()));
+  if (hp && y >= m.start && !state.log[y]?.duel) parts.push(ask('Kemarin belum diisi', y));
+  if (!hp) parts.push(el('p', '', 'Tumbang dalam ' + days.length + ' hari. Kebiasaan ini udah bisa lu lawan.'));
+  if (hp) {
+    // Rencana kalau-maka: pemicunya ditentuin duluan
+    const plan = el('button', 'link', m.plan ? 'Ubah rencana' : 'Tulis rencana kalau-maka');
+    plan.style.minHeight = '44px';
+    plan.style.marginRight = '18px';
+    plan.onclick = () => {
+      const t = prompt('Contoh: kalau adzan bunyi, gw langsung ambil wudu', m.plan || '');
+      if (t === null) return;
+      m.plan = t.trim().slice(0, 120);
+      save(); render();
+    };
+    if (m.plan) parts.push(el('p', 'isi', 'Rencana: ' + m.plan));
+    parts.push(plan);
+  }
+  const swap = el('button', 'link', hp ? 'Ganti musuh' : 'Pilih musuh baru');
+  swap.style.minHeight = '44px';
+  swap.onclick = () => {
+    if (hp && !confirm('Ganti musuh? Hitungan yang ini berhenti, XP-nya tetap.')) return;
+    state.musuh = { id: m.id, name: '' };
+    save(); render();
+  };
+  parts.push(swap);
+  body.replaceChildren(...parts);
+}
+
+/* Quest tutup tahun, 25 sampai 31 Desember */
+const TUTUP = ['Tulis semua isi kepala: pikiran, ide, tugas', 'Rapiin file HP dan bikin cadangan', 'Beresin satu sudut kamar', 'Hubungin satu orang yang udah lama mau disapa'];
+function renderTutup() {
+  const k = dayKey(), year = k.slice(0, 4);
+  $('tutup').hidden = k.slice(5) < '12-25';
+  if ($('tutup').hidden) return;
+  const where = i => Object.keys(state.log).find(d => d.startsWith(year) && state.log[d].tutup?.includes(i));
+  $('tutupInfo').textContent = 'Sampai 31 Desember · ' + TUTUP.filter((_, i) => where(i)).length + '/' + TUTUP.length;
+  $('tutupList').replaceChildren(...TUTUP.map((name, i) => {
+    const day = where(i), b = el('button', day ? 'btn solid mono' : 'btn mono', day ? 'Beres' : 'Belum');
+    b.setAttribute('aria-pressed', !!day);
+    b.setAttribute('aria-label', name);
+    b.onclick = () => {
+      if (day) state.log[day].tutup = state.log[day].tutup.filter(x => x !== i);
+      else { const t = today(); t.tutup = [...(t.tutup || []), i]; toast('+10 XP'); }
+      save(); render();
+    };
+    return line(el('span', '', name), b);
+  }));
+}
+
+/* Cek target tiap awal bulan, tampil sampai ditandain */
+function renderCek() {
+  const month = dayKey().slice(0, 7);
+  if (!state.cekBulan) { state.cekBulan = month; save(); }
+  $('cek').hidden = state.cekBulan >= month;
+  $('cekList').replaceChildren(...state.goals.filter(g => !g.done).map(g => {
+    const b = el('button', 'title');
+    b.append(el('b', '', g.name), el('small', '', 'Target: ' + g.target));
+    b.onclick = () => editGoal(g);
+    return line(b, el('span', 'mono dim', goalProgress(g.id)));
+  }));
+}
+
+/* Surat buat diri sendiri: dikunci sampai Desember 2027 */
+const TANYA = ['Apa yang paling lu banggain dari diri lu tahun ini?', 'Pandangan soal diri sendiri yang berubah tahun ini?', 'Apa yang lu takutin masuk tahun depan?', 'Desember 2027 nanti lu mau ngerasa gimana?'];
+const BUKA = '2027-12-01';
+function renderSurat() {
+  state.surat ||= { a: ['', '', '', ''], lock: '' };
+  const s = state.surat, form = $('suratForm'), open = s.lock && dayKey() >= BUKA;
+  $('suratInfo').textContent = !s.lock ? 'Belum ditulis' : open ? 'Udah bisa dibaca' : 'Dikunci sampai 1 Desember 2027';
+  form.hidden = !!s.lock;
+  if (!s.lock && !form.childElementCount) {
+    TANYA.forEach((q, i) => {
+      const label = el('label', '', q), box = el('textarea');
+      box.maxLength = 1500;
+      box.value = s.a[i];
+      box.oninput = () => { state.surat.a[i] = box.value; save(); };
+      label.append(box);
+      form.append(label);
+    });
+    const lock = el('button', 'btn solid', 'Kunci suratnya');
+    lock.onclick = () => {
+      if (!state.surat.a.some(x => x.trim())) return toast('Isi minimal satu dulu');
+      if (!confirm('Kunci sampai 1 Desember 2027? Habis ini ga bisa dibaca atau diubah di app.')) return;
+      state.surat.lock = dayKey();
+      form.replaceChildren();
+      save(); render(); toast('Suratnya dikunci');
+    };
+    form.append(lock);
+  }
+  $('suratIsi').replaceChildren(...!s.lock ? [] : !open ? [el('p', '', 'Suratnya aman di sini dan ikut ke file cadangan. Kebuka sendiri Desember 2027.')]
+    : TANYA.flatMap((q, i) => s.a[i].trim() ? [el('p', 'dim', q), el('p', 'isi', s.a[i])] : []));
+}
 
 function render() {
   applyPrayer();
@@ -1469,8 +1736,10 @@ function render() {
     const offset = since - i, date = new Date(now);
     date.setDate(date.getDate() - offset);
     const got = offset >= 0 && count(dayKey(offset)) > 0;
-    const d = el('div', (got ? 'got' : '') + (offset === 0 ? ' now' : ''), n);
-    d.append(el('i', '', got ? 'X' : date.getDate()));
+    const miss = isEmpty(dayKey(offset)), box = el('i', '', got || miss ? '' : date.getDate());
+    if (got || miss) box.innerHTML = got ? TICK : CROSS;
+    const d = el('div', (got ? 'got' : miss ? 'miss' : '') + (offset === 0 ? ' now' : ''), n);
+    d.append(box);
     return d;
   }));
 
@@ -1485,7 +1754,7 @@ function render() {
   }));
 
   const sin = sinAt(nowMins()), foe = foeOf(sin);
-  const doneIds = state.log[dayKey()]?.done || [], open = visible().filter(h => h.time && !doneIds.includes(h.id));
+  const doneIds = state.log[dayKey()]?.done || [], open = visible().filter(h => h.time && !doneIds.includes(h.id) && !skipped(h.id));
   const counter = open.find(h => sinOf(h) === sin), later = open.find(h => clock(h.time) > nowMins());
   $('foeLevel').textContent = SINS[sin].sin + ' · ' + sinHours(sin) + ' · Level ' + foe.level;
   $('bossName').textContent = BOSSES[foe.who];
@@ -1545,6 +1814,10 @@ function render() {
   renderList();
   renderCal();
   renderGoals();
+  renderDuel();
+  renderTutup();
+  renderCek();
+  renderSurat();
   $('freezes').textContent = 'Tersimpan: ' + state.freezes + ' dari 2';
   $('buyFreeze').disabled = state.freezes >= 2 || coins() < 20;
 
@@ -1720,6 +1993,8 @@ $('kota').onchange = e => {
   // Dibulatkan sekitar 1 km dan cuma disimpan di HP ini
   navigator.geolocation.getCurrentPosition(p => { state.loc = [p.coords.latitude, p.coords.longitude].map(v => Math.round(v * 100) / 100); pick('Lokasi HP'); }, fail, { timeout: 10000 });
 };
+
+$('cekOk').onclick = () => { state.cekBulan = dayKey().slice(0, 7); save(); render(); toast('Sip, dicek lagi bulan depan'); };
 
 /* Navigasi dan cadangan */
 function show(tab) {
