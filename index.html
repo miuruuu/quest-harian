@@ -200,6 +200,9 @@
   .duel i { display:grid; place-items:center; aspect-ratio:1; border:2px solid var(--ink); }
   .duel svg { width:72%; height:72%; stroke:var(--red); stroke-width:3; }
   .duel .win { background:var(--blue); } .duel .win svg { stroke:#fff; }
+  .tahun { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px; }
+  .tahun i { display:grid; place-items:center; min-height:36px; border:2px dashed var(--ink); font:700 12.5px/1 var(--mono); }
+  .tahun .got { border-style:solid; background:var(--ink); color:var(--paper); }
   .advice .line button:first-child { min-height:44px; }
   .advice .btn { min-height:44px; margin-top:10px; }
   textarea { display:block; width:100%; min-height:84px; margin-top:5px; padding:10px 12px; border:2.5px solid var(--ink); border-radius:var(--rough); background:#fff; color:var(--ink); font:500 16px/1.45 var(--sans); resize:vertical; }
@@ -369,6 +372,11 @@
       <summary><span><span class="dim" id="tutupInfo"></span><b>Quest tutup tahun</b></span></summary>
       <ul id="tutupList"></ul>
       <p class="dim">Opsional, +10 XP per quest. Kartu ini hilang sendiri habis 31 Desember.</p>
+    </details>
+    <details class="card advice" id="tantang">
+      <summary><span><span class="dim" id="tantangInfo"></span><b>Tantangan 2027</b></span></summary>
+      <div id="tantangBody"></div>
+      <p class="dim">Opsional, +10 XP per tantangan. Kelewat ga apa-apa, streak ga keganggu.</p>
     </details>
     <details class="card advice">
       <summary><span><span class="dim">Saran hari ini</span><b id="tipTitle"></b></span></summary>
@@ -760,7 +768,7 @@ const adzanCount = k => Object.values(state.log[k]?.datang || {}).filter(v => v 
 // Versi 5 menit dihitung setengah XP
 const totalXp = () => Object.keys(state.log).reduce((n, k) => {
   const l = state.log[k];
-  return n + count(k) * 10 + (isFull(k) ? 20 : 0) - (l.mini?.length || 0) * 5 + Object.keys(l.push || {}).length * 5 + (l.duel?.win ? 10 : 0) + (l.tutup?.length || 0) * 10 + Object.values(l.datang || {}).reduce((x, v) => x + DATANG[v][1], 0);
+  return n + count(k) * 10 + (isFull(k) ? 20 : 0) - (l.mini?.length || 0) * 5 + Object.keys(l.push || {}).length * 5 + (l.duel?.win ? 10 : 0) + (l.tutup?.length || 0) * 10 + Object.keys(l.coba || {}).length * 10 + Object.values(l.datang || {}).reduce((x, v) => x + DATANG[v][1], 0);
 }, 0);
 const coins = () => Math.max(0, allDone() + Object.keys(state.log).reduce((n, k) => n + adzanCount(k), 0) - state.spent);
 
@@ -1720,6 +1728,68 @@ function renderTutup() {
   }));
 }
 
+/* Tantangan 2027: satu mingguan, dua bulanan. Yang beres dicatat di hari beresnya */
+const TANTANG = {
+  minggu: ['Satu hal ga nyaman', 'Minggu ini', ['Chat satu orang yang kerja di tempat yang lu mau', 'Follow up satu lamaran yang belum dibales', 'Minta satu orang ngecek CV lu', 'Rekam latihan interview 3 menit, terus tonton', 'Telepon, jangan chat, satu orang yang udah lama ga ngobrol', 'Lamar satu posisi yang lu rasa agak ketinggian', 'Kenalan sama satu orang baru', 'Posting satu hasil kerja lu', 'Bilang ga ke satu ajakan yang bikin lu begadang', 'Minta masukan jujur dari satu temen', 'Dateng ke satu tempat atau acara sendirian']],
+  baru: ['Satu pengalaman baru', 'Bulan ini', ['Jalan pagi di rute yang belum pernah', 'Ikut lari atau jalan bareng komunitas', 'Masak satu menu yang belum pernah', 'Datengin satu museum atau perpustakaan', 'Main ke satu daerah yang belum pernah didatengin', 'Ikut satu kelas atau workshop gratis', 'Jadi relawan sehari', 'Seharian tanpa media sosial']],
+  tunda: ['Satu hal yang ketunda', 'Bulan ini', ['Beresin satu urusan dokumen', 'Rapiin email dan file lama', 'Bersihin satu lemari sampai kelar', 'Balikin barang yang masih lu pinjem', 'Benerin satu barang rusak di rumah', 'Kelarin satu buku atau kursus yang berhenti di tengah']]
+};
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function renderTantang() {
+  const k = dayKey(), senin = dayKey((dayDate().getDay() + 6) % 7), belum = k < '2027-01-01';
+  $('tantang').hidden = k > '2027-12-31';
+  if ($('tantang').hidden) return;
+  const parts = [];
+  let beres = 0;
+  const jenis = belum ? ['minggu'] : Object.keys(TANTANG);
+  for (const id of jenis) {
+    const [judul, kapan, ide] = TANTANG[id], p = id === 'minggu' ? senin : k.slice(0, 7);
+    const day = Object.keys(state.log).find(d => d <= k && (id === 'minggu' ? d >= p : d.startsWith(p)) && state.log[d].coba?.[id]);
+    const mulai = Math.floor(Date.parse(id === 'minggu' ? p : p + '-01') / 6048e5) % ide.length;
+    const pilih = state.tantang?.[id]?.p === p ? state.tantang[id].t : ide[mulai];
+    const isi = day ? state.log[day].coba[id] : pilih;
+    if (day) beres++;
+    const set = t => { (state.tantang ||= {})[id] = { p, t }; save(); render(); };
+    const box = el('div', 'sunah');
+    const add = (text, run, on) => {
+      const b = el('button', 'muakkad', text);
+      if (on !== undefined) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', 'Beres: ' + isi); }
+      b.onclick = run;
+      box.append(b);
+    };
+    add('Beres', () => {
+      if (day) { delete state.log[day].coba[id]; (state.tantang ||= {})[id] = { p, t: isi }; }
+      else { (today().coba ||= {})[id] = isi; toast('+10 XP'); }
+      save(); render();
+    }, !!day);
+    if (!day) {
+      add('Ide lain', () => set(ide[(ide.indexOf(pilih) + 1) % ide.length]));
+      add('Tulis sendiri', () => {
+        const t = prompt(judul, ide.includes(pilih) ? '' : pilih)?.trim().slice(0, 100);
+        if (t) set(t);
+      });
+    }
+    parts.push(el('p', 'dim', kapan + ' · ' + judul), el('p', 'isi', isi), box);
+  }
+  $('tantangInfo').textContent = belum ? 'Pemanasan minggu ini · ' + beres + '/1' : 'Minggu dan bulan ini · ' + beres + '/3';
+  if (belum) parts.push(el('p', '', 'Mulai 1 Januari nambah dua tantangan bulanan: satu pengalaman baru dan satu hal yang ketunda.'));
+  else {
+    const dapat = {};
+    for (const d of Object.keys(state.log).sort()) if (d.startsWith('2027') && state.log[d].coba?.baru) dapat[+d.slice(5, 7) - 1] = state.log[d].coba.baru;
+    const n = Object.keys(dapat).length, grid = el('div', 'tahun');
+    grid.setAttribute('role', 'img');
+    grid.setAttribute('aria-label', n + ' dari 12 pengalaman baru');
+    grid.append(...BULAN.map((b, i) => el('i', dapat[i] ? 'got' : '', b)));
+    parts.push(el('p', 'dim', 'Pengalaman baru 2027 · ' + n + '/12'), grid);
+    if (n) {
+      const ul = el('ul');
+      ul.append(...Object.entries(dapat).map(([i, t]) => line(el('span', '', t), el('span', 'mono dim', BULAN[i]))));
+      parts.push(ul);
+    }
+  }
+  $('tantangBody').replaceChildren(...parts);
+}
+
 /* Cek target tiap awal bulan, tampil sampai ditandain */
 function renderCek() {
   const month = dayKey().slice(0, 7);
@@ -1866,6 +1936,7 @@ function render() {
   renderDuel();
   renderMisi();
   renderTutup();
+  renderTantang();
   renderCek();
   renderSurat();
   $('freezes').textContent = 'Tersimpan: ' + state.freezes + ' dari 2';
