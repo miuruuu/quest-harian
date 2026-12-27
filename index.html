@@ -2411,8 +2411,23 @@ $('file').onchange = async e => {
 // Sesi yang ditinggal terlalu lama dibuang, biar ga kehitung sendiri
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
+// App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
+const VERSI = 'quest-v25';
+async function cekVersi() {
+  if (document.hidden || !location.protocol.startsWith('http')) return;
+  try {
+    const live = (await (await fetch('sw.js', { cache: 'no-store' })).text()).match(/quest-v\d+/)?.[0];
+    if (!live || live === VERSI) return;
+    // Jangan muat ulang pas lagi ngisi form, dan paling sering semenit sekali
+    if ($('dlg').open || Date.now() - (+sessionStorage.versiCoba || 0) < 60000) return;
+    sessionStorage.versiCoba = Date.now();
+    save();
+    location.reload();
+  } catch {}
+}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
+  cekVersi();
   useFreezes(); render(); tick();
   if (state.timer?.from) wake(true);
 });
@@ -2421,7 +2436,8 @@ $('stage').value = state.stage;
 useFreezes();
 show('today'); render(); tick();
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+cekVersi();
 setInterval(tick, 500);
 // Tiap menit: ganti monster, ganti hari, dan pelindung streak ikut jam
 setInterval(() => { useFreezes(); render(); }, 60000);
