@@ -700,6 +700,13 @@ function upgrade(s) {
     s.habits.forEach(h => { if (h.walk || h.strength) h.penting = true; });
     s.v12 = true;
   }
+  // Versi 13: jalan dan mandi, pagi dan sore. Yang udah pernah dibikin sendiri ga didobel
+  if (!s.v13) {
+    s.habits.forEach(h => { if (h.walk && h.name === 'Jalan 30 menit') h.name = 'Jalan pagi 30 menit'; });
+    for (const [time, name, re] of [['06:25', 'Mandi pagi', /mandi pagi/i], ['16:30', 'Jalan sore santai 15 menit', /jalan sore/i], ['17:15', 'Mandi sore', /mandi sore/i]])
+      if (!s.habits.some(h => re.test(h.name))) s.habits.push({ id: s.next++, name, time, repeat: 'daily', cat: 'body' });
+    s.v13 = true;
+  }
   s.rewards ||= [{ id: 1, name: 'Nonton 1 episode bonus', cost: 10 }, { id: 2, name: 'Jajan favorit', cost: 30 }];
   s.goals ||= [
     { id: 'job', name: 'Kerja atau penghasilan', action: 'Lamar 2–3 per hari kerja', target: 'Interview pertama di Februari' },
@@ -1684,7 +1691,7 @@ function renderDuel() {
 function renderMisi() {
   const since = (dayDate().getDay() + 6) % 7, days = Array.from({ length: since + 1 }, (_, i) => dayKey(i));
   const hit = f => days.reduce((n, k) => n + state.habits.filter(h => f(h) && state.log[k]?.done.includes(h.id)).length, 0);
-  const rows = [['Jalan atau lari', hit(h => h.walk), 5], ['Latihan otot dan dada', hit(h => h.strength || h.dada), 3], ['Hari tanpa minuman manis', hit(h => h.tawar), 5]];
+  const rows = [['Hari jalan atau lari', days.filter(k => state.habits.some(h => (h.walk || /jalan sore/i.test(h.name)) && state.log[k]?.done.includes(h.id))).length, 5], ['Latihan otot dan dada', hit(h => h.strength || h.dada), 3], ['Hari tanpa minuman manis', hit(h => h.tawar), 5]];
   $('misiInfo').textContent = 'Minggu ini · ' + rows.filter(r => r[1] >= r[2]).length + '/3 target';
   const cm = Object.entries(state.ukur || {}).sort(([a], [b]) => a < b ? -1 : 1), koma = v => String(v).replace('.', ',');
   const diff = cm.length > 1 ? Math.round((cm.at(-1)[1] - cm[0][1]) * 10) / 10 : 0;
