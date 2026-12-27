@@ -3,11 +3,11 @@
  "short_name": "Quest",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#f2f5fb",
- "theme_color": "#cfe0fb",
+ "background_color": "#d90f2b",
+ "theme_color": "#d90f2b",
  "icons": [
   {
-   "src": "icon-512-gelap.png",
+   "src": "icon-512-punk.png",
    "sizes": "512x512",
    "type": "image/png"
   }
