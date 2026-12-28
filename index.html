@@ -496,6 +496,12 @@
       <p style="display:flex;gap:10px"><button class="btn" id="export">Simpan ke file</button><button class="btn" id="import">Muat dari file</button></p>
       <input type="file" id="file" accept=".json" hidden>
     </section>
+    <section class="card">
+      <h2>Reset</h2>
+      <p class="dim">Daftar quest, jam, target, ukuran, surat, dan hadiah tetap ada. Yang dihapus cuma catatannya.</p>
+      <p style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="resetHari">Reset hari ini</button><button class="btn" id="resetSemua">Reset semua</button></p>
+      <button class="link" id="batalReset" style="min-height:44px" hidden>Batalin reset terakhir</button>
+    </section>
   </div>
 
   <nav role="tablist">
@@ -2462,11 +2468,43 @@ $('file').onchange = async e => {
   finally { e.target.value = ''; }
 };
 
+/* Reset: isi sebelumnya disimpan sekali, jadi masih bisa dibatalin */
+const KEY_LAMA = KEY + '-sebelum-reset';
+function segarkan(pesan) {
+  lastPhase = null; wake(false);
+  save(); render(); $('stage').value = state.stage; tick();
+  $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
+  toast(pesan);
+}
+function reset(semua) {
+  if (!confirm(semua ? 'Hapus semua centang, XP, koin, dan streak? Mulai lagi dari nol.' : 'Hapus semua yang lu pencet hari ini?')) return;
+  try { localStorage.setItem(KEY_LAMA, JSON.stringify(state)); }
+  catch { return toast('Gagal nyimpan cadangan, reset dibatalin'); }
+  state.timer = null;
+  delete state.stageDay;
+  if (semua) {
+    Object.assign(state, { log: {}, spent: 0, bought: 0, freezes: 0, frozen: {}, stage: 0, since: dayKey(), hpSejak: dayKey() });
+    delete state.rekapDay;
+    if (state.musuh) state.musuh.start = dayKey();
+  } else delete state.log[dayKey()];
+  segarkan(semua ? 'Mulai lagi dari nol' : 'Catatan hari ini dihapus');
+}
+$('resetHari').onclick = () => reset(false);
+$('resetSemua').onclick = () => reset(true);
+$('batalReset').onclick = () => {
+  const lama = upgrade(JSON.parse(localStorage.getItem(KEY_LAMA)));
+  if (!lama || !confirm('Balikin data sebelum reset? Yang dipencet sesudah reset ilang.')) return;
+  state = lama;
+  localStorage.removeItem(KEY_LAMA);
+  segarkan('Data sebelum reset balik lagi');
+};
+$('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
+
 // Sesi yang ditinggal terlalu lama dibuang, biar ga kehitung sendiri
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v26';
+const VERSI = 'quest-v27';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
