@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Quest">
 <meta name="theme-color" content="#d90f2b">
-<link rel="apple-touch-icon" href="icon-180-punk.png">
+<link rel="apple-touch-icon" href="icon-180-3d.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-180-punk.png">
+<link rel="icon" href="icon-180-3d.png">
 <title>Quest Harian</title>
 <style>
   @font-face { font-family:'Inter Tight'; src:url(fonts/inter-tight-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
@@ -2576,7 +2576,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v29';
+const VERSI = 'quest-v30';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
