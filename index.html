@@ -69,7 +69,7 @@
     clip-path:polygon(50% 0,60% 14%,75% 5%,79% 22%,96% 24%,88% 40%,100% 52%,87% 62%,93% 79%,76% 80%,70% 97%,56% 87%,43% 100%,35% 85%,18% 92%,18% 75%,2% 71%,12% 56%,0 43%,15% 35%,9% 18%,27% 19%,34% 3%); }
 
   /* Kertas sobek: lapisan belakang jadi bayangan cetak */
-  .card, .arena { position:relative; isolation:isolate; padding:22px 18px 24px; margin-top:16px; }
+  .card, .arena { position:relative; isolation:isolate; padding:24px 18px; margin-top:16px; }
   .card::before, .card::after, .arena::before, .arena::after { content:''; position:absolute; inset:0; clip-path:var(--torn,var(--torn1)); }
   .card::before, .arena::before { z-index:-1; background:var(--grain),var(--face,var(--paper)); transform:rotate(var(--tilt,-.5deg)); }
   .card::after, .arena::after { z-index:-2; background:var(--back,var(--ink)); transform:translate(5px,6px) rotate(var(--tilt2,.7deg)); }
@@ -97,7 +97,7 @@
   .note { display:inline-block; padding:3px 8px; background:var(--paper); font-size:13px; font-weight:600; transform:rotate(.5deg); }
 
   /* Saran */
-  .advice { padding:14px 18px 18px; }
+  .advice { padding:16px 18px; }
   .advice summary { display:flex; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; list-style:none; min-height:48px; }
   .advice summary::-webkit-details-marker { display:none; }
   .advice summary::after { content:'+'; flex:none; width:36px; height:36px; display:grid; place-items:center; background:var(--ink); color:var(--paper); font:900 26px/1 var(--sans); clip-path:var(--scrap); transform:rotate(4deg); }
@@ -106,21 +106,22 @@
   .arena .me { margin:0 0 12px; }
   .arena .me .rule i { background-color:var(--blue); }
   #hero.lemes svg { filter:saturate(.45); } #hero.tepar svg { filter:grayscale(1); animation:none; transform:rotate(-82deg) translateX(-18%); }
-  .advice h3 { margin:16px 0 0; font-size:17px; font-weight:800; }
+  .advice h3 { margin:24px 0 0; font-size:18px; font-weight:800; }
   .advice .line small { display:block; font-weight:600; }
   .advice .nope[aria-pressed=true] { background:var(--red); } .advice .nope[aria-pressed=true] svg { stroke:#fff; }
   .advice p { margin:8px 0 0; line-height:1.55; }
-  .foe { display:grid; grid-template-columns:76px 1fr; gap:14px; align-items:center; padding:14px 0; border-bottom:2px dashed #12111066; }
+  .foe { display:grid; grid-template-columns:76px 1fr; gap:12px; align-items:center; padding:12px 0; border-bottom:2px dashed #12111066; }
   .foe svg { width:100%; }
   .foe b, .foe div > span, .foe small { display:block; }
   .foe b { font-size:16px; font-weight:800; line-height:1.25; }
-  .foe div > span { margin-top:2px; font-size:14px; line-height:1.4; }
-  .foe small { color:var(--dim); font-size:12.5px; line-height:1.4; }
+  .foe div > span { margin-top:2px; font-size:15px; line-height:1.4; }
+  .foe small { color:var(--dim); font-size:13px; line-height:1.4; }
   .foe small + b { margin-top:2px; }
   .foe div > small:last-child { margin-top:4px; }
   .foe.now > div > small.mono { background:var(--yellow); box-shadow:-3px 0 0 var(--yellow), 3px 0 0 var(--yellow); color:var(--ink); }
-  .porsi { display:block; margin-top:3px; font-size:13.5px; line-height:1.4; }
-  .acts { display:flex; flex-wrap:wrap; gap:0 18px; }
+  .porsi { display:block; margin-top:3px; font-size:13px; line-height:1.4; }
+  .acts { display:flex; flex-wrap:wrap; gap:0 12px; }
+  .row + .dim { display:block; margin-top:8px; }
   .acts .link { min-height:44px; }
   .track summary { display:flex; align-items:center; gap:12px; min-height:48px; cursor:pointer; list-style:none; }
   .track summary::-webkit-details-marker { display:none; }
@@ -128,12 +129,12 @@
   .track summary::after { content:'+'; width:18px; text-align:center; font:900 24px/1 var(--sans); }
   .track[open] summary::after { content:'–'; }
   .track { padding:6px 0; border-bottom:2px dashed #12111066; }
-  .track b { font-size:17px; font-weight:800; }
+  .track b { font-size:18px; font-weight:800; }
   .track > span, .track small { display:block; margin-top:4px; line-height:1.45; }
   .track small { color:var(--dim); font-size:13px; }
   .wide { grid-column:1 / -1; }
-  .sunah { display:flex; flex-wrap:wrap; gap:6px 8px; margin-top:6px; }
-  .sunah small { width:100%; color:var(--dim); font-size:12.5px; }
+  .sunah { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .sunah small { width:100%; color:var(--dim); font-size:13px; }
   .sunah button { min-height:44px; padding:0 11px; border:2px dashed var(--ink); background:none; color:var(--ink); font-size:13px; font-weight:700; }
   .sunah .muakkad { border-style:solid; }
   .sunah select { width:auto; min-height:44px; margin:0; }
@@ -143,20 +144,20 @@
   .rule { height:16px; margin:12px 0 4px; padding:2px; border:2.5px solid var(--ink); border-radius:var(--rough); background:var(--paper); overflow:hidden; }
   .rule i { display:block; height:100%; max-width:100%; background:repeating-linear-gradient(115deg,#0000 0 6px,#12111055 6px 8px) var(--red); transition:width .5s steps(6); }
   .week7 { display:grid; grid-template-columns:repeat(7,1fr); margin-top:16px; text-align:center; font:700 11px var(--mono); color:var(--dim); }
-  .week7 i { display:grid; place-items:center; width:34px; height:34px; margin:6px auto 0; border:2.5px solid var(--ink); border-radius:var(--rough); color:var(--ink); font:800 14px var(--sans); }
+  .week7 i { display:grid; place-items:center; width:34px; height:34px; margin:6px auto 0; border:2.5px solid var(--ink); border-radius:var(--rough); color:var(--ink); font:800 15px var(--sans); }
   .week7 div:nth-child(2n) i { transform:rotate(4deg); } .week7 div:nth-child(3n) i { transform:rotate(-5deg); }
   .week7 .got i { background:var(--blue); }
   .week7 svg { width:20px; height:20px; stroke:#fff; stroke-width:3; }
   .week7 .miss svg { stroke:var(--red); }
   .week7 .now { color:var(--ink); }
   .week7 .now i { box-shadow:0 0 0 3px var(--yellow); }
-  .level { margin-top:22px; }
+  .level { margin-top:24px; }
   .path { position:relative; margin:16px 20px 26px 0; }
   .path .rule { margin:0; }
   .node { position:absolute; top:-3px; width:22px; height:22px; margin-left:-12px; background:var(--paper); border:2.5px solid var(--ink); transform:rotate(12deg); }
   .node:nth-child(2n) { transform:rotate(-9deg); }
   .node.got { background:var(--yellow); }
-  .node span { position:absolute; top:23px; left:50%; transform:translateX(-50%) rotate(-12deg); font:700 10px var(--mono); color:var(--dim); white-space:nowrap; }
+  .node span { position:absolute; top:23px; left:50%; transform:translateX(-50%) rotate(-12deg); font:700 11px var(--mono); color:var(--dim); white-space:nowrap; }
   .node:nth-child(2n) span { transform:translateX(-50%) rotate(9deg); }
 
   /* Jenis quest */
@@ -170,45 +171,53 @@
   .pillars .got { font-weight:800; }
 
   /* Daftar quest */
-  .part { display:flex; justify-content:space-between; align-items:flex-end; margin-top:24px; padding-bottom:4px; border-bottom:5px solid var(--ink); }
+  .part { display:flex; justify-content:space-between; align-items:flex-end; margin-top:24px; border-bottom:5px solid var(--ink); }
   .part b { font-size:30px; line-height:.85; }
-  .part .mono { font-weight:700; }
-  .item { position:relative; isolation:isolate; display:grid; grid-template-columns:42px 1fr auto; gap:12px; align-items:center; padding:13px 2px; border-bottom:2px dashed #12111066; }
+  .part .mono { font-weight:700; text-align:right; }
+  .part button { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; width:100%; min-height:44px; padding-bottom:4px; text-align:left; }
+  .part i { display:inline-block; width:18px; font:900 18px/1 var(--sans); text-align:center; }
+  .part.tutup { margin-top:12px; }
+  /* Yang udah dijawab jadi satu baris, ketuk namanya buat buka lagi */
+  .ringkas { padding:4px 2px; grid-template-columns:28px 1fr auto; }
+  .ringkas .ico { width:28px; height:28px; } .ringkas .ico svg { width:17px; height:17px; }
+  .ringkas .title { min-height:44px; }
+  .ringkas .title b { font-size:15px; }
+  .item { position:relative; isolation:isolate; display:grid; grid-template-columns:42px 1fr auto; gap:12px; align-items:center; padding:12px 2px; border-bottom:2px dashed #12111066; }
   .item.next::before { content:''; position:absolute; inset:3px -10px; z-index:-1; background:var(--yellow); clip-path:polygon(0 8%,30% 0,68% 5%,100% 0,98% 50%,100% 94%,60% 100%,22% 95%,1% 100%,2% 55%); }
   .title { display:block; width:100%; text-align:left; overflow-wrap:anywhere; }
   .title b { display:block; font-size:16px; font-weight:800; line-height:1.25; }
-  .title small { display:block; color:var(--dim); font-size:12px; font-weight:500; }
+  .title small { display:block; color:var(--dim); font-size:13px; font-weight:500; }
   .item.next small { color:var(--ink); font-weight:700; }
-  .title em { font:700 11px var(--mono); color:var(--blue); }
+  .title em { font:700 12px var(--mono); color:var(--blue); }
   .done .title b { font-weight:600; color:var(--dim); text-decoration:line-through; text-decoration-color:#d90f2bb3; text-decoration-thickness:2.5px; }
   .done:has(.ibadah) .title b { text-decoration:none; }
   .done .title em { color:var(--dim); }
-  .check { display:grid; place-items:center; width:40px; height:40px; border:3px solid var(--ink); border-radius:var(--rough); background:var(--paper); }
+  .check { display:grid; place-items:center; width:44px; height:44px; border:3px solid var(--ink); border-radius:var(--rough); background:var(--paper); }
   .item:nth-child(2n) .check { transform:rotate(5deg); } .item:nth-child(3n) .check { transform:rotate(-6deg); }
   .check svg { width:40px; height:40px; margin:-6px -8px 0 0; stroke:var(--blue); stroke-width:3; opacity:0; overflow:visible; }
   .done .check svg, .missed .check svg { opacity:1; }
   .missed .check svg { margin:0; stroke:var(--red); }
   .missed .title b { color:var(--dim); font-weight:600; }
   .missed .title em { color:var(--red); }
-  .why summary { min-height:44px; display:flex; align-items:center; color:var(--blue); font-size:14px; font-weight:800; cursor:pointer; list-style:none; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px; overflow-wrap:anywhere; }
+  .why summary { min-height:44px; display:flex; align-items:center; color:var(--blue); font-size:15px; font-weight:800; cursor:pointer; list-style:none; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px; overflow-wrap:anywhere; }
   .why summary::-webkit-details-marker { display:none; }
   .tag { display:block; width:max-content; margin-bottom:3px; padding:1px 6px; background:var(--red); color:#fff; font:700 11px var(--mono); transform:rotate(-1.5deg); }
   .pair { display:flex; align-items:center; gap:2px; }
-  .nope { display:grid; place-items:center; width:40px; height:44px; }
+  .nope { display:grid; place-items:center; width:44px; height:44px; }
   .nope svg { width:17px; height:17px; stroke:var(--red); stroke-width:2.6; }
 
   /* Tombol dan isian */
   .btn { padding:11px 16px; border:2.5px solid var(--ink); border-radius:var(--rough); background:var(--paper); font-weight:800; }
   .btn.mono { font-weight:700; }
   .solid { border-color:var(--ink); background:var(--red); color:#fff; }
-  .add { width:100%; margin-top:18px; padding:14px; font-size:17px; }
-  .link { padding:6px 0; color:var(--blue); font-weight:800; font-size:14px; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px; }
+  .add { width:100%; margin-top:18px; padding:14px; font-size:18px; }
+  .link { padding:6px 0; color:var(--blue); font-weight:800; font-size:15px; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px; }
   .duel { display:grid; grid-template-columns:repeat(10,1fr); gap:5px; margin-top:12px; }
   .duel i { display:grid; place-items:center; aspect-ratio:1; border:2px solid var(--ink); }
   .duel svg { width:72%; height:72%; stroke:var(--red); stroke-width:3; }
   .duel .win { background:var(--blue); } .duel .win svg { stroke:#fff; }
   .tahun { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px; }
-  .tahun i { display:grid; place-items:center; min-height:36px; border:2px dashed var(--ink); font:700 12.5px/1 var(--mono); }
+  .tahun i { display:grid; place-items:center; min-height:36px; border:2px dashed var(--ink); font:700 13px/1 var(--mono); }
   .tahun .got { border-style:solid; background:var(--ink); color:var(--paper); }
   .tujuh { grid-template-columns:repeat(7,1fr); }
   .tahun .luka { border-style:solid; background:var(--yellow); } .tahun .nol { border-style:solid; background:var(--red); color:#fff; }
@@ -218,7 +227,7 @@
   .isi { white-space:pre-wrap; overflow-wrap:anywhere; }
   label { display:block; margin-top:14px; font:700 12px var(--mono); }
   input:not([type=file]), select { width:100%; margin-top:5px; padding:10px 12px; border:2.5px solid var(--ink); border-radius:var(--rough); background:#fff; font-size:16px; }
-  .line { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 0; border-bottom:2px dashed #12111066; font-weight:700; }
+  .line { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:2px dashed #12111066; font-weight:700; }
   .line:last-child { border:0; }
   .line .btn { flex:none; }
   .locked { color:var(--dim); font-weight:500; }
@@ -229,7 +238,7 @@
   .clock { margin:10px 0 6px; font-size:clamp(112px,37vw,176px); line-height:1; letter-spacing:-.01em; text-align:center; font-variant-numeric:tabular-nums; text-shadow:6px 4px 0 var(--cyan),-5px -3px 0 var(--pink); }
 
   /* Kalender dan grafik */
-  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px 0; margin-top:14px; text-align:center; font-size:14px; font-weight:600; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px 0; margin-top:14px; text-align:center; font-size:15px; font-weight:600; }
   .cal b { font:700 11px var(--mono); color:var(--dim); }
   .cal span { display:grid; place-items:center; width:36px; height:36px; margin:0 auto; border-radius:var(--rough); }
   .cal .got { background:var(--blue); color:#fff; font-weight:800; transform:rotate(-5deg); }
@@ -363,14 +372,43 @@
       <div class="hp me"><span class="pill mono" id="meText"></span><div class="rule"><i id="meBar"></i></div></div>
       <span class="note" id="foeNote"></span>
     </section>
+    <section class="card long" id="quest">
+      <div class="row"><h2>Quest hari ini</h2><span class="pill mono" id="progress"></span></div>
+      <span class="dim">Tiap quest +10 XP dan 1 koin. Ganti hari jam 03.00.</span>
+      <div class="sunah" id="bangun"></div>
+      <ul id="list"></ul>
+      <p class="dim" id="note"></p>
+      <button class="btn solid add" id="addBtn">+ Tambah quest</button>
+    </section>
     <details class="card advice" id="rekap">
       <summary><span><span class="dim" id="rekapInfo"></span><b>Rekap jujur</b></span></summary>
       <div id="rekapBody"></div>
     </details>
-    <details class="card advice">
-      <summary><span><span class="dim">7 dosa, 7 jam rawan</span><b>Lihat semua monster</b></span></summary>
-      <ul id="foes"></ul>
-      <p class="dim">Tujuh dosa ini daftar dari tradisi Kristen, dipakai di sini cuma sebagai tema. Jam tanpa riset gw tentuin dari jadwal lu.</p>
+    <details class="card advice" id="cek" hidden>
+      <summary><span><span class="dim">Awal bulan</span><b>Cek target 2027</b></span></summary>
+      <p>Masih pas targetnya? Ketuk buat ganti.</p>
+      <ul id="cekList"></ul>
+      <button class="btn solid" id="cekOk">Udah gw cek</button>
+    </details>
+    <section class="card">
+      <div class="row"><div><span class="dim">Streak sekarang</span><div class="big" id="streak"></div></div><span class="dim" id="best"></span></div>
+      <div class="week7" id="week7"></div>
+      <div class="row level"><h2 id="level"></h2><span class="mono dim" id="xpText"></span></div>
+      <div class="path" id="path"></div>
+    </section>
+    <section class="card">
+      <div class="row"><h2>5 hal hari ini</h2><span class="dim">minimal satu tiap jenis</span></div>
+      <div class="pillars" id="pillars"></div>
+    </section>
+    <details class="card advice" id="tutup" hidden>
+      <summary><span><span class="dim" id="tutupInfo"></span><b>Quest tutup tahun</b></span></summary>
+      <ul id="tutupList"></ul>
+      <p class="dim">Opsional, +10 XP per quest. Kartu ini hilang sendiri habis 31 Desember.</p>
+    </details>
+    <details class="card advice" id="tantang">
+      <summary><span><span class="dim" id="tantangInfo"></span><b>Tantangan 2027</b></span></summary>
+      <div id="tantangBody"></div>
+      <p class="dim">Opsional, +10 XP per tantangan. Kelewat ga apa-apa, streak ga keganggu.</p>
     </details>
     <details class="card advice" id="duel">
       <summary><span><span class="dim" id="duelInfo"></span><b id="duelName"></b></span></summary>
@@ -383,44 +421,15 @@
       <p>Lemak dada ga bisa dibakar sendirian. Yang jalan itu lemak badan turun pelan-pelan sambil otot dadanya dibentuk. Makan tetap cukup, jangan diet ekstrem.</p>
       <p><b>Cek ke dokter dulu kalau</b> ada benjolan kenyal atau keras di belakang puting, cuma di satu sisi, nyeri, keluar cairan, atau cepat membesar. Itu bisa kelenjar, dan kelenjar ga hilang lewat olahraga.</p>
     </details>
-    <details class="card advice" id="cek" hidden>
-      <summary><span><span class="dim">Awal bulan</span><b>Cek target 2027</b></span></summary>
-      <p>Masih pas targetnya? Ketuk buat ganti.</p>
-      <ul id="cekList"></ul>
-      <button class="btn solid" id="cekOk">Udah gw cek</button>
-    </details>
-    <details class="card advice" id="tutup" hidden>
-      <summary><span><span class="dim" id="tutupInfo"></span><b>Quest tutup tahun</b></span></summary>
-      <ul id="tutupList"></ul>
-      <p class="dim">Opsional, +10 XP per quest. Kartu ini hilang sendiri habis 31 Desember.</p>
-    </details>
-    <details class="card advice" id="tantang">
-      <summary><span><span class="dim" id="tantangInfo"></span><b>Tantangan 2027</b></span></summary>
-      <div id="tantangBody"></div>
-      <p class="dim">Opsional, +10 XP per tantangan. Kelewat ga apa-apa, streak ga keganggu.</p>
-    </details>
     <details class="card advice">
       <summary><span><span class="dim">Saran hari ini</span><b id="tipTitle"></b></span></summary>
       <p id="tipText"></p>
     </details>
-    <section class="card">
-      <div class="row"><div><span class="dim">Streak sekarang</span><div class="big" id="streak"></div></div><span class="dim" id="best"></span></div>
-      <div class="week7" id="week7"></div>
-      <div class="row level"><h2 id="level"></h2><span class="mono dim" id="xpText"></span></div>
-      <div class="path" id="path"></div>
-    </section>
-    <section class="card">
-      <div class="row"><h2>5 hal hari ini</h2><span class="dim">minimal satu tiap jenis</span></div>
-      <div class="pillars" id="pillars"></div>
-    </section>
-    <section class="card long">
-      <div class="row"><h2>Quest hari ini</h2><span class="pill mono" id="progress"></span></div>
-      <span class="dim">Ganti hari jam 03.00. Salat sunah opsional.</span>
-      <div class="sunah" id="bangun"></div>
-      <ul id="list"></ul>
-      <p class="dim" id="note"></p>
-      <button class="btn solid add" id="addBtn">+ Tambah quest</button>
-    </section>
+    <details class="card advice">
+      <summary><span><span class="dim">7 dosa, 7 jam rawan</span><b>Lihat semua monster</b></span></summary>
+      <ul id="foes"></ul>
+      <p class="dim">Tujuh dosa ini daftar dari tradisi Kristen, dipakai di sini cuma sebagai tema. Jam tanpa riset gw tentuin dari jadwal lu.</p>
+    </details>
   </div>
 
   <div data-page="walk" class="card" hidden>
@@ -1203,6 +1212,7 @@ function toggle(key, at, mini) {
     today(); save(); render();
     return;
   }
+  if (list === 'done') bukaId = punyaRincian(h) ? h.id : 0;
   if (h?.walk && list === 'done') t.stage = state.stage;
   strike(t, key, sinOf(h), () => {
     t[list] = [...t[list], key];
@@ -1568,9 +1578,14 @@ const REPEAT = { daily: 'Setiap hari', weekday: 'Hari kerja', monthu: 'Senin dan
 const CROSS = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3l12 11M14 2L3 14"/></svg>';
 const TICK = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 5L14 2"/></svg>';
 let whyOpen = 0;
+// Satu quest yang udah dijawab dan lagi kebuka rinciannya, dan bagian hari yang dibuka atau ditutup sendiri
+let bukaId = 0, bagian = {};
+const PARTS = [['Pagi', 0, 660], ['Siang', 660, 900], ['Sore', 900, 1080], ['Malam', 1080, 1620], ['Kapan aja', 1620, 1e5]];
+const punyaRincian = h => h.wajib || h.walk || h.strength;
 const skipped = id => !!state.log[dayKey()]?.skip?.includes(id);
 function setSkip(id) {
   const t = today(), on = skipped(id), h = state.habits.find(h => h.id === id), before = hpOf(dayKey());
+  bukaId = on ? 0 : id;
   if (on && t.alasan) delete t.alasan[id];
   if (on && t.kena) delete t.kena[id];
   if (!on) (t.kena ||= {})[id] = DAMAGE[tierOf(h)];
@@ -1624,14 +1639,26 @@ function renderList() {
 
   const rows = items.map(h => {
     const ok = done.includes(h.id), log = state.log[dayKey()], mini = ok && log.mini?.includes(h.id), came = ok && log.datang?.[h.id];
-    const missed = !ok && skipped(h.id);
-    const li = el('li', 'item' + (h.wajib ? ' wajib' : '') + (ok ? ' done' : '') + (missed ? ' missed' : '') + (h === next ? ' next' : ''));
+    const missed = !ok && skipped(h.id), ringkas = (ok || missed) && bukaId !== h.id;
+    const li = el('li', 'item' + (h.wajib ? ' wajib' : '') + (ok ? ' done' : '') + (missed ? ' missed' : '') + (h === next ? ' next' : '') + (ringkas ? ' ringkas' : ''));
     const ic = el('span');
     ic.innerHTML = icon(h.cat);
     const title = el('button', 'title');
-    const when = [h.time && at(h) !== clock(h.time) ? jam(at(h)) + ' (biasanya ' + h.time + ')' : h.time, h.wajib ? 'Wajib, ikut adzan' : '', h === next ? (at(h) <= mins ? 'Sekarang' : 'Berikutnya') : h.wajib ? '' : REPEAT[h.repeat]].filter(Boolean).join(' · ');
-    title.append(el('b', '', h.name), el('small', '', when), el('em', '', missed ? (h.cat === 'ibadah' ? 'Terlewat' : 'Ga dikerjain') + (log.kena?.[h.id] ? ' · -' + (!h.wajib && UZUR.includes(log.alasan?.[h.id]) ? Math.ceil(log.kena[h.id] / 2) : log.kena[h.id]) + ' HP' : '') : '+' + (10 - (mini ? 5 : 0) + (came ? DATANG[came][1] : 0) + (ok && log.push?.[h.id] ? 5 : 0)) + ' XP  +' + (came === 'adzan' ? 2 : 1) + ' koin'));
-    title.onclick = () => openForm('item', h);
+    const pukul = h.time ? hhmm(at(h)) + (at(h) !== clock(h.time) ? ' (biasanya ' + hhmm(clock(h.time)) + ')' : '') : '';
+    const cara = ok && caraOf(log, h.id), alasan = log?.alasan?.[h.id];
+    const when = ringkas
+      ? [hhmm(at(h)), cara && (cara === 'jamaah' ? 'Berjamaah' : 'Sendiri'), came && DATANG[came][0], mini && 'Versi 5 menit', alasan].filter((x, i) => x && (i || h.time))
+      : [h === next ? (at(h) <= mins ? 'Sekarang' : 'Berikutnya') : '', pukul, h.wajib ? 'Wajib' : '', h.wajib || h.repeat === 'daily' ? '' : REPEAT[h.repeat]].filter(Boolean);
+    const xp = 10 - (mini ? 5 : 0) + (came ? DATANG[came][1] : 0) + (ok && log.push?.[h.id] ? 5 : 0), koin = came === 'adzan' ? 2 : 1;
+    // +10 XP itu biasa, jadi cuma ditulis kalau beda atau kalau kena HP
+    const hasil = missed ? (h.cat === 'ibadah' ? 'Terlewat' : 'Ga dikerjain') + (log.kena?.[h.id] ? ' · -' + (!h.wajib && UZUR.includes(log.alasan?.[h.id]) ? Math.ceil(log.kena[h.id] / 2) : log.kena[h.id]) + ' HP' : '') : ok && (xp !== 10 || koin !== 1) ? '+' + xp + ' XP  +' + koin + ' koin' : '';
+    title.append(el('b', '', h.name));
+    if (when.length) title.append(el('small', '', when.join(' · ')));
+    if (hasil) title.append(el('em', '', hasil));
+    if (ok || missed) {
+      title.setAttribute('aria-expanded', !ringkas);
+      title.onclick = () => { bukaId = ringkas ? h.id : 0; render(); };
+    } else title.onclick = () => openForm('item', h);
     const mid = el('div');
     mid.append(title);
     // Baris pilihan kecil di bawah quest, selebar kartu
@@ -1722,22 +1749,35 @@ function renderList() {
       marks.append(nope);
     }
     marks.append(check);
+    if (ringkas) { mid.replaceChildren(title); title.querySelectorAll('.porsi, .tag').forEach(x => x.remove()); li.append(ic, mid, marks); return li; }
+    if (ok || missed) {
+      const ubah = el('button', 'link wide', 'Ubah quest');
+      ubah.style.cssText = 'min-height:44px;justify-self:start';
+      ubah.onclick = () => openForm('item', h);
+      extra.push(ubah);
+    }
     li.append(ic, mid, marks, ...extra);
     return li;
   });
 
   // Dikelompokkan per waktu biar gampang dipindai
-  const parts = [['Pagi', 0, 660], ['Siang', 660, 900], ['Sore', 900, 1080], ['Malam', 1080, 1620], ['Kapan aja', 1620, 1e5]];
-  $('list').replaceChildren(...parts.flatMap(([name, from, to]) => {
+  $('list').replaceChildren(...PARTS.flatMap(([name, from, to]) => {
     const inPart = items.map((h, i) => [h, rows[i]]).filter(([h]) => at(h) >= from && at(h) < to);
     if (!inPart.length) return [];
-    const head = el('li', 'part');
-    head.append(el('b', '', name), el('span', 'mono', inPart.filter(([h]) => done.includes(h.id)).length + '/' + inPart.length));
-    return [head, ...inPart.map(p => p[1])];
+    // Yang kebuka cuma bagian hari sekarang dan yang isinya quest berikutnya
+    const sisa = inPart.filter(([h]) => open.includes(h)).length, key = dayKey() + name;
+    const buka = bagian[key] ?? ((mins >= from && mins < to) || (next && at(next) >= from && at(next) < to) || (from === 1620 && sisa > 0));
+    const head = el('li', 'part' + (buka ? '' : ' tutup')), b = el('button'), info = el('span', 'mono');
+    info.append((to <= mins && sisa ? sisa + ' belum dijawab · ' : '') + inPart.filter(([h]) => done.includes(h.id)).length + '/' + inPart.length + ' ', el('i', '', buka ? '–' : '+'));
+    b.append(el('b', '', name), info);
+    b.setAttribute('aria-expanded', !!buka);
+    b.onclick = () => { bagian[key] = !buka; render(); };
+    head.append(b);
+    return buka ? [head, ...inPart.map(p => p[1])] : [head];
   }));
 
   $('progress').textContent = items.filter(h => done.includes(h.id)).length + '/' + items.length + ' · salat ' + items.filter(h => h.wajib && done.includes(h.id)).length + '/5';
-  $('note').textContent = now.getDay() % 6 === 0 ? 'Akhir pekan, quest cari kerja dan portofolio libur.' : 'Ketuk nama quest buat ubah atau hapus.';
+  $('note').textContent = now.getDay() % 6 === 0 ? 'Akhir pekan, quest cari kerja dan portofolio libur.' : 'Ketuk nama quest buat ubah. Yang udah dijawab, ketuk buat lihat rinciannya.';
 
   $('pillars').replaceChildren(...Object.keys(CATS).filter(c => c !== 'ibadah').map(c => {
     const d = el('div', state.habits.some(h => h.cat === c && done.includes(h.id)) ? 'got ' + c : c);
@@ -1923,6 +1963,10 @@ function renderRekap() {
     el('p', 'dim', 'Dilewat: salat wajib -12, penting -6, biasa -3, opsional 0. Ngerjain yang opsional nambal +3, tapi ga nambal salat yang terlewat. Tiap pagi balik 100. XP dan streak ga ikut turun.'));
   $('rekapInfo').textContent = info[0] || (late >= 1200 ? 'Hari ini udah lengkap' : 'Kebuka lagi jam 20.00');
   $('rekapBody').replaceChildren(...parts);
+  const rk = $('rekap'), qs = $('quest'), diAtas = rk.nextElementSibling === qs;
+  const perlu = (y >= state.hpSejak && pending(1).length > 0) || (diAtas && rk.open);
+  if (perlu && !diAtas) qs.before(rk);
+  else if (!perlu && diAtas) qs.after(rk);
   // Kebuka sendiri sekali sehari kalau kemarin belum dijawab
   if (y >= state.hpSejak && pending(1).length && state.rekapDay !== dayKey()) {
     $('rekap').open = true;
@@ -2333,7 +2377,11 @@ $('dlg').onclose = () => {
     const data = { name, time: $('fTime').value, repeat: $('fRepeat').value, cat: $('fCat').value };
     if (!obj?.wajib) data.tier = $('fTier').value;
     if (obj?.salat && obj.time !== data.time) state.kota = 'Manual';
-    obj ? Object.assign(obj, data) : state.habits.push({ id: state.next++, lahir: dayKey(), ...data });
+    const q = obj ? Object.assign(obj, data) : { id: state.next++, lahir: dayKey(), ...data };
+    if (!obj) state.habits.push(q);
+    // Buka bagian harinya biar quest yang baru disimpan langsung keliatan
+    const j = jamOf(q);
+    bagian[dayKey() + PARTS.find(p => j >= p[1] && j < p[2])[0]] = true;
     today();
   }
   save(); render();
@@ -2504,7 +2552,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v27';
+const VERSI = 'quest-v28';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
