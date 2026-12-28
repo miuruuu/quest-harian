@@ -351,6 +351,8 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;stroke:none" aria-hidden="true"><defs>
+  <linearGradient id="m-vol" x1=".3" y1="0" x2=".62" y2="1"><stop offset=".16" stop-color="#fff" stop-opacity=".42"/><stop offset=".16" stop-color="#fff" stop-opacity=".24"/><stop offset=".32" stop-color="#fff" stop-opacity=".24"/><stop offset=".32" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".68" stop-color="#000" stop-opacity="0"/><stop offset=".68" stop-color="#000" stop-opacity=".14"/><stop offset=".85" stop-color="#000" stop-opacity=".14"/><stop offset=".85" stop-color="#000" stop-opacity=".28"/></linearGradient>
+  <linearGradient id="m-tepi" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <pattern id="m-dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="3" cy="3" r="1.25" fill="#121110" opacity=".5"/></pattern>
   <pattern id="m-stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 0h9v3.4H0z" fill="#121110"/></pattern>
   <pattern id="m-plaid" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M0 0h6v17H0zM0 0h17v6H0z" fill="#121110" opacity=".62"/><path d="M11 0h1.6v17H11zM0 11h17v1.6H0z" fill="#ffdf00"/></pattern>
@@ -469,11 +471,10 @@
       <p class="dim">Fokus Januari: salat, tidur, jalan. Ketuk targetnya buat ganti.</p>
       <ul id="goals"></ul>
     </section>
-    <details class="card advice" id="surat">
-      <summary><span><span class="dim" id="suratInfo"></span><b>Surat buat Desember 2027</b></span></summary>
-      <div id="suratForm"></div>
-      <div id="suratIsi"></div>
-    </details>
+    <section class="card">
+      <div class="row"><h2>Menuju JAKIM 10K</h2><span class="mono dim" id="countdown"></span></div>
+      <div class="rule"><i id="raceBar"></i></div>
+    </section>
     <section class="card">
       <div class="row"><button class="btn" id="prevM" aria-label="Bulan sebelumnya">‹</button><h2 id="monthName"></h2><button class="btn" id="nextM" aria-label="Bulan berikutnya">›</button></div>
       <div class="cal" id="cal"></div>
@@ -481,36 +482,40 @@
       <div class="row"><span>Streak mingguan</span><b id="weekStreak"></b></div>
     </section>
     <section class="card"><h2>7 hari terakhir</h2><div class="week" id="week"></div></section>
-    <section class="card">
-      <div class="row"><h2>Menuju JAKIM 10K</h2><span class="mono dim" id="countdown"></span></div>
-      <div class="rule"><i id="raceBar"></i></div>
-    </section>
-    <section class="card"><h2>Pencapaian</h2><ul id="badges"></ul></section>
-    <section class="card">
-      <h2>Jam salat</h2>
+    <details class="card advice">
+      <summary><span><span class="dim"><span id="badgeInfo"></span></span><b>Pencapaian</b></span></summary>
+      <ul id="badges"></ul>
+    </details>
+    <details class="card advice" id="surat">
+      <summary><span><span class="dim" id="suratInfo"></span><b>Surat buat Desember 2027</b></span></summary>
+      <div id="suratForm"></div>
+      <div id="suratIsi"></div>
+    </details>
+    <details class="card advice">
+      <summary><span><span class="dim"><span id="kotaInfo"></span></span><b>Jam salat</b></span></summary>
       <label for="kota">Kota</label>
       <select id="kota"></select>
       <p class="mono" id="jamSalat"></p>
       <p class="dim">Hitungan pakai sudut Kemenag dan bisa beda 1-2 menit. Patokannya tetap adzan masjid lu.</p>
       <p class="dim">Sunah muakkad: sebelum Subuh, sebelum dan sesudah Dzuhur, sesudah Maghrib, sesudah Isya.</p>
       <button class="btn" id="ghairu"></button>
-    </section>
-    <section class="card">
-      <h2>Pengingat</h2>
+    </details>
+    <details class="card advice">
+      <summary><span><span class="dim">Alarm lewat app Kalender</span><b>Pengingat</b></span></summary>
       <p class="dim">Bikin file jadwal berulang dengan alarm buat app Kalender di iPhone. Kalau jamnya diubah, hapus jadwal lama dulu baru pasang lagi. Jam salat geser pelan-pelan, jadi pasang ulang tiap bulan.</p>
       <button class="btn" id="remind">Pasang di Kalender</button>
-    </section>
-    <section class="card">
-      <h2>Cadangan data</h2>
+    </details>
+    <details class="card advice">
+      <summary><span><span class="dim">Simpan atau pindahin ke HP lain</span><b>Cadangan data</b></span></summary>
       <p style="display:flex;gap:10px"><button class="btn" id="export">Simpan ke file</button><button class="btn" id="import">Muat dari file</button></p>
       <input type="file" id="file" accept=".json" hidden>
-    </section>
-    <section class="card">
-      <h2>Reset</h2>
+    </details>
+    <details class="card advice">
+      <summary><span><span class="dim">Mulai lagi hari ini atau dari nol</span><b>Reset</b></span></summary>
       <p class="dim">Daftar quest, jam, target, ukuran, surat, dan hadiah tetap ada. Yang dihapus cuma catatannya.</p>
       <p style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="resetHari">Reset hari ini</button><button class="btn" id="resetSemua">Reset semua</button></p>
       <button class="link" id="batalReset" style="min-height:44px" hidden>Batalin reset terakhir</button>
-    </section>
+    </details>
   </div>
 
   <nav role="tablist">
@@ -1301,14 +1306,28 @@ function setFeel(id, v) {
 
 // Kolase guntingan: tiap potongan [titik, warna, motif, detail]. Detail tidak ikut jadi garis luar.
 const K = '#121110', PAPER = '#efede6', RED = '#d90f2b', BLUE = '#1b36e0', YEL = '#ffdf00', PINK = '#ff4f9e', CYAN = '#00c2e8';
-const poly = (p, attrs) => `<polygon points="${p}" ${attrs}/>`;
+// Sudut dibulatin biar potongannya gembul
+const poly = (p, attrs, r = 8) => {
+  const t = p.split(' ').map(q => q.split(',').map(Number));
+  const ke = ([x, y], [a, b]) => { const d = Math.hypot(a - x, b - y) || 1, m = Math.min(r, d * .42) / d; return (x + (a - x) * m).toFixed(1) + ' ' + (y + (b - y) * m).toFixed(1); };
+  return `<path d="${t.map((v, i) => (i ? 'L' : 'M') + ke(v, t.at(i - 1)) + 'Q' + v.join(' ') + ' ' + ke(v, t[(i + 1) % t.length])).join('')}Z" ${attrs}/>`;
+};
+const gelap = (c, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.length < 7 ? c[(i + 1) / 2].repeat(2) : c.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+// Tiap potongan punya sisi tebal bertingkat di kanan bawah dan gradasi bertingkat di mukanya
 function cutout(pieces) {
   const shape = pieces.filter(p => typeof p !== 'string' && !p[3]);
   const flat = c => shape.map(p => poly(p[0], `fill="${c}"`)).join('');
+  const tebal = ([p, c, motif, detail]) => {
+    const r = detail ? 4 : 8, muka = c === K ? '#2b2833' : c;
+    if (detail) return poly(p, `fill="${gelap(muka, .55)}" transform="translate(.8 1.6)"`, r) + poly(p, `fill="${muka}"`, r) + poly(p, 'fill="url(#m-vol)" opacity=".6"', r);
+    return [4, 3, 2, 1].map(n => poly(p, `fill="${gelap(muka, .74 - n * .11)}" transform="translate(${n * 1.1} ${n * 1.7})"`, r)).join('')
+      + poly(p, `fill="${muka}"`, r) + (motif ? poly(p, `fill="url(#${motif})" opacity=".45"`, r) : '')
+      + poly(p, 'fill="url(#m-vol)" stroke="url(#m-tepi)" stroke-width="1.6"', r);
+  };
   return `<svg viewBox="-14 -28 188 218" style="stroke:none;overflow:visible" aria-hidden="true">
-    <g style="stroke:${PAPER};stroke-width:13;stroke-linejoin:round">${flat(PAPER)}</g>
-    <g transform="translate(-5 4)">${flat(CYAN)}</g><g transform="translate(5 -3)">${flat(PINK)}</g>
-    ${pieces.map(p => typeof p === 'string' ? p : poly(p[0], `fill="${p[1]}"` + (p[3] ? '' : ` stroke="${PAPER}" stroke-width="1.8"`)) + (p[2] ? poly(p[0], `fill="url(#${p[2]})"`) : '')).join('')}</svg>`;
+    <g style="stroke:${K};stroke-width:13;stroke-linejoin:round" transform="translate(5 7)">${flat(K)}</g>
+    <g style="stroke:${PAPER};stroke-width:12;stroke-linejoin:round">${flat(PAPER)}</g>
+    ${pieces.map(p => typeof p === 'string' ? p : tebal(p)).join('')}</svg>`;
 }
 const pen = (d, c = K, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
 const word = (x, y, size, c, text, turn = 0) => `<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="middle" transform="rotate(${turn} ${x} ${y})" style="font-family:var(--poster);font-weight:900;font-synthesis:none">${text}</text>`;
@@ -1683,7 +1702,7 @@ function renderList() {
       const box = el('div', 'acts');
       if (h.walk) {
         const go = el('button', 'link', 'Buka timer');
-        go.onclick = () => show('walk');
+        go.onclick = () => { show('walk'); render(); scrollTo(0, 0); };
         box.append(go);
       }
       const five = el('button', 'link', '5 menit aja');
@@ -2192,6 +2211,7 @@ function renderSurat() {
     : TANYA.flatMap((q, i) => s.a[i].trim() ? [el('p', 'dim', q), el('p', 'isi', s.a[i])] : []));
 }
 
+let tabKini = 'today';
 function render() {
   applyPrayer();
   syncRekap();
@@ -2201,7 +2221,7 @@ function render() {
   const info = levelInfo(totalXp()), now = dayDate();
   const hour = new Date().getHours();
   $('date').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('greet').innerHTML = ransom('Selamat ' + (hour < 3 ? 'malam' : hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam'));
+  $('greet').innerHTML = ransom({ walk: 'Jalan', shop: 'Hadiah', prog: 'Progres' }[tabKini] || 'Selamat ' + (hour < 3 ? 'malam' : hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam'));
   $('coins').textContent = coins() + ' koin';
   $('streak').textContent = streak() + ' hari';
   $('best').textContent = 'Terbaik ' + bestStreak() + ' hari';
@@ -2290,6 +2310,7 @@ function render() {
   }));
 
   $('kota').value = state.kota;
+  $('kotaInfo').textContent = state.kota === 'Manual' ? 'Jam diatur sendiri' : state.kota;
   $('ghairu').textContent = state.ghairu ? 'Sembunyiin ghairu muakkad' : 'Tampilin juga ghairu muakkad';
   $('jamSalat').textContent = state.habits.filter(h => h.salat).map(h => h.salat + ' ' + h.time.replace(':', '.')).join(' · ');
 
@@ -2331,7 +2352,7 @@ function render() {
     return line(name, buy);
   }));
 
-  $('badges').replaceChildren(...[
+  const lencana = [
     ['Quest pertama', allDone() >= 1],
     ['5 hal lengkap dalam sehari', Object.values(state.log).some(d => new Set(state.habits.filter(h => h.cat !== 'ibadah' && d.done.includes(h.id)).map(h => h.cat)).size === 5)],
     ['Satu hari beres semua', Object.keys(state.log).some(isFull)],
@@ -2341,7 +2362,9 @@ function render() {
     ['Tujuh monster pernah tumbang', SINS.every((_, i) => foeOf(i).level > 1)],
     ['Lima waktu pas adzan dalam sehari', Object.keys(state.log).some(k => adzanCount(k) >= 5)],
     ['Hadiah pertama', state.bought >= 1]
-  ].map(([name, got]) => line(el('span', '', name), el('span', 'mono', got ? 'Dapet' : 'Belum'), got ? '' : 'locked')));
+  ].sort((a, b) => b[1] - a[1]);
+  $('badgeInfo').textContent = lencana.filter(b => b[1]).length + ' dari ' + lencana.length + ' kebuka';
+  $('badges').replaceChildren(...lencana.map(([name, got]) => line(el('span', '', name), el('span', 'mono', got ? 'Dapet' : 'Belum'), got ? '' : 'locked')));
 }
 
 /* Tambah dan ubah */
@@ -2499,10 +2522,11 @@ $('cekOk').onclick = () => { state.cekBulan = dayKey().slice(0, 7); save(); rend
 
 /* Navigasi dan cadangan */
 function show(tab) {
+  tabKini = tab;
   document.querySelectorAll('[data-page]').forEach(p => p.hidden = p.dataset.page !== tab);
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
 }
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { show(b.dataset.tab); render(); scrollTo(0, 0); });
 
 $('export').onclick = () => download('quest-harian-' + dayKey() + '.json', 'application/json', JSON.stringify(state));
 $('import').onclick = () => $('file').click();
@@ -2552,7 +2576,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v28';
+const VERSI = 'quest-v29';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
