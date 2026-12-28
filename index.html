@@ -136,6 +136,7 @@
   .sunah small { width:100%; color:var(--dim); font-size:12.5px; }
   .sunah button { min-height:44px; padding:0 11px; border:2px dashed var(--ink); background:none; color:var(--ink); font-size:13px; font-weight:700; }
   .sunah .muakkad { border-style:solid; }
+  .sunah select { width:auto; min-height:44px; margin:0; }
   .sunah [aria-pressed=true] { background:var(--ink); color:var(--paper); }
 
   /* Bar dan streak */
@@ -415,6 +416,7 @@
     <section class="card long">
       <div class="row"><h2>Quest hari ini</h2><span class="pill mono" id="progress"></span></div>
       <span class="dim">Ganti hari jam 03.00. Salat sunah opsional.</span>
+      <div class="sunah" id="bangun"></div>
       <ul id="list"></ul>
       <p class="dim" id="note"></p>
       <button class="btn solid add" id="addBtn">+ Tambah quest</button>
@@ -605,7 +607,24 @@ const sinAt = m => SINS.findLastIndex(s => m >= s.from);
 const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0');
 const sinHours = i => hhmm(SINS[i].from) + '-' + hhmm(SINS[i + 1]?.from ?? 1620);
 const SALAT_SIN = { Subuh: 0, Dzuhur: 2, Ashar: 4, Maghrib: 5, Isya: 5 };
-const sinOf = h => h?.salat ? SALAT_SIN[h.salat] : sinAt(h?.time ? clock(h.time) : nowMins());
+const sinOf = (h, offset = 0) => h?.salat ? SALAT_SIN[h.salat] : sinAt(h?.time ? jamOf(h, offset) : nowMins());
+/* Bangun kesiangan: quest pagi dirapetin ke antara jam bangun dan Ashar, urutannya tetap.
+   Ga ikut geser: salat, tugas sekali, quest yang namanya nyebut jam, dan semua dari Dzuhur ke atas */
+const jamSalat = (nama, cadangan) => clock(state.habits.find(h => h.salat === nama)?.time || cadangan);
+const biasaBangun = () => clock(state.habits.find(h => /^bangun/i.test(h.name) && h.time)?.time || '04:00');
+function jamOf(h, offset = 0) {
+  if (!h.time) return 9999;
+  const asli = clock(h.time), bangun = state.log[dayKey(offset)]?.bangun, biasa = biasaBangun();
+  if (!(bangun > biasa) || h.wajib || h.salat || h.repeat === 'once' || /\d[.:]\d\d/.test(h.name) || asli < biasa) return asli;
+  const dzuhur = jamSalat('Dzuhur', '11:55');
+  if (asli >= dzuhur) return asli;
+  // Dhuha punya batas sendiri: sebelum Dzuhur
+  const batas = /dhuha|duha/i.test(h.name) ? Math.floor((dzuhur - 15) / 5) * 5 : 9999;
+  if (bangun >= batas) return asli;
+  const akhir = Math.max(jamSalat('Ashar', '15:20'), bangun + 60);
+  const geser = bangun + (asli - biasa) * (akhir - bangun) / (akhir - biasa);
+  return Math.min(batas, asli === biasa ? bangun : Math.ceil(geser / 5) * 5);
+}
 const CITIES = {
   Ambon: [-3.70, 128.18], Balikpapan: [-1.24, 116.85], 'Banda Aceh': [5.55, 95.32], Bandung: [-6.92, 107.61], Banjarmasin: [-3.32, 114.59], Bekasi: [-6.24, 107.00],
   Bogor: [-6.60, 106.80], Denpasar: [-8.65, 115.22], Depok: [-6.40, 106.82], Jakarta: [-6.19, 106.83], Jayapura: [-2.53, 140.72], Kupang: [-10.18, 123.60],
@@ -919,7 +938,7 @@ function visible(offset = 0) {
     // Tugas sekali tetap muncul sampai dikerjakan
     if (h.repeat === 'once') return !Object.keys(state.log).some(d => d !== k && state.log[d].done.includes(h.id));
     return true;
-  }).sort((a, b) => (a.time ? clock(a.time) : 9999) - (b.time ? clock(b.time) : 9999));
+  }).sort((a, b) => jamOf(a, offset) - jamOf(b, offset) || (a.time ? clock(a.time) : 0) - (b.time ? clock(b.time) : 0));
 }
 
 function today() {
@@ -1554,11 +1573,46 @@ function setSkip(id) {
   if (!on) struck(sinOf(h), before, hpOf(dayKey()));
 }
 
+// Jam bangun hari ini, dipakai buat geser quest pagi
+function setBangun(m) {
+  const l = state.log[dayKey()] ||= { done: [], total: 0, hit: {}, sunah: [] };
+  if (m === null) delete l.bangun; else l.bangun = m;
+  save(); render();
+  if (m > biasaBangun()) toast('Quest pagi digeser dari jam ' + hhmm(m));
+}
+function renderBangun() {
+  const box = $('bangun'), biasa = biasaBangun(), kini = nowMins(), b = state.log[dayKey()]?.bangun;
+  // Kalau belum diisi, ga usah nanya lagi sesudah sore
+  box.hidden = b === undefined && (kini < biasa || kini >= 1080);
+  if (box.hidden) return;
+  const chip = (text, on, run) => {
+    const c = el('button', 'muakkad', text);
+    c.setAttribute('aria-pressed', on);
+    c.onclick = run;
+    return c;
+  };
+  const kids = [el('small', '', b > biasa ? 'Bangun ' + hhmm(b) + '. Quest pagi digeser, jam salat tetap.' : 'Hari ini bangun jam berapa? Quest pagi ikut nyesuaiin.'),
+    chip(hhmm(biasa) + ', sesuai jadwal', b === biasa, () => setBangun(b === biasa ? null : biasa))];
+  if (b === undefined && kini >= biasa + 15) kids.push(chip('Baru bangun', false, () => setBangun(nowMins())));
+  const pilih = el('select');
+  pilih.setAttribute('aria-label', 'Jam bangun hari ini');
+  pilih.append(new Option('Jam lain', ''));
+  const opsi = [];
+  for (let m = (Math.floor(biasa / 30) + 1) * 30; m <= Math.min(kini, 1080); m += 30) opsi.push(m);
+  if (b > biasa && !opsi.includes(b)) opsi.push(b);
+  pilih.append(...opsi.sort((x, y) => x - y).map(m => new Option(hhmm(m), m)));
+  pilih.value = b > biasa ? b : '';
+  pilih.onchange = () => setBangun(pilih.value ? +pilih.value : null);
+  if (opsi.length) kids.push(pilih);
+  box.replaceChildren(...kids);
+}
+
 function renderList() {
+  renderBangun();
   const all = visible(), done = state.log[dayKey()]?.done || [];
   const items = all;
   const now = dayDate(), mins = nowMins();
-  const at = h => h.time ? clock(h.time) : 9999;
+  const at = h => jamOf(h);
   const open = items.filter(h => !done.includes(h.id) && !skipped(h.id));
   const next = open.find(h => at(h) >= mins - 60) || open[0];
 
@@ -1569,7 +1623,7 @@ function renderList() {
     const ic = el('span');
     ic.innerHTML = icon(h.cat);
     const title = el('button', 'title');
-    const when = [h.time, h.wajib ? 'Wajib, ikut adzan' : '', h === next ? (at(h) <= mins ? 'Sekarang' : 'Berikutnya') : h.wajib ? '' : REPEAT[h.repeat]].filter(Boolean).join(' · ');
+    const when = [h.time && at(h) !== clock(h.time) ? jam(at(h)) + ' (biasanya ' + h.time + ')' : h.time, h.wajib ? 'Wajib, ikut adzan' : '', h === next ? (at(h) <= mins ? 'Sekarang' : 'Berikutnya') : h.wajib ? '' : REPEAT[h.repeat]].filter(Boolean).join(' · ');
     title.append(el('b', '', h.name), el('small', '', when), el('em', '', missed ? (h.cat === 'ibadah' ? 'Terlewat' : 'Ga dikerjain') + (log.kena?.[h.id] ? ' · -' + (!h.wajib && UZUR.includes(log.alasan?.[h.id]) ? Math.ceil(log.kena[h.id] / 2) : log.kena[h.id]) + ' HP' : '') : '+' + (10 - (mini ? 5 : 0) + (came ? DATANG[came][1] : 0) + (ok && log.push?.[h.id] ? 5 : 0)) + ' XP  +' + (came === 'adzan' ? 2 : 1) + ' koin'));
     title.onclick = () => openForm('item', h);
     const mid = el('div');
@@ -1744,7 +1798,7 @@ function writeAnswer(offset, h, yes) {
   if (yes) {
     if (h.walk) l.stage = stageOn(k, runPlan(k).stage);
     l.done.push(h.id);
-    l.hit[h.id] = sinOf(h);
+    l.hit[h.id] = sinOf(h, offset);
   } else {
     l.skip.push(h.id);
     (l.kena ||= {})[h.id] = DAMAGE[tierOf(h)];
@@ -1764,13 +1818,13 @@ function answer(offset, h, yes) {
   if (!offset) return yes ? toggle(h.id) : setSkip(h.id);
   const before = hpOf(dayKey(offset));
   writeAnswer(offset, h, yes);
-  afterAnswer(offset, before, sinOf(h));
+  afterAnswer(offset, before, sinOf(h, offset));
 }
 function restNo(offset) {
   const list = pending(offset), before = hpOf(dayKey(offset));
   if (!list.length || !confirm(list.length + ' quest ditandain ga dikerjain?')) return;
   list.forEach(h => writeAnswer(offset, h, false));
-  afterAnswer(offset, before, sinOf(list.at(-1)));
+  afterAnswer(offset, before, sinOf(list.at(-1), offset));
 }
 function setTidur(offset, t, melek) {
   const k = dayKey(offset), before = hpOf(k), q = bedQuest();
@@ -1789,7 +1843,7 @@ function renderRekap() {
   const y = dayKey(1), yl = state.log[y], late = nowMins();
   const block = offset => {
     const l = state.log[dayKey(offset)], all = visible(offset).filter(h => h.repeat !== 'once' && !(h.lahir > dayKey(offset)));
-    const list = (offset && ubahRekap ? all : pending(offset)).filter(h => offset ? h !== bed : !h.time || clock(h.time) <= late);
+    const list = (offset && ubahRekap ? all : pending(offset)).filter(h => offset ? h !== bed : !h.time || jamOf(h) <= late);
     const ul = el('ul');
     ul.append(...list.map(h => {
       const ok = !!l?.done.includes(h.id), no = !!l?.skip?.includes(h.id), pair = el('div', 'pair');
@@ -1841,7 +1895,7 @@ function renderRekap() {
       parts.push(b);
     }
   }
-  const lewat = pending(0).filter(h => !h.time || clock(h.time) <= late), l = state.log[dayKey()];
+  const lewat = pending(0).filter(h => !h.time || jamOf(h) <= late), l = state.log[dayKey()];
   if (late >= 1200) {
     if (lewat.length) info.push(lewat.length + ' belum dijawab');
     parts.push(el('h3', '', 'Hari ini'));
@@ -2128,12 +2182,12 @@ function render() {
 
   const sin = sinAt(nowMins()), foe = foeOf(sin);
   const doneIds = state.log[dayKey()]?.done || [], open = visible().filter(h => h.time && !doneIds.includes(h.id) && !skipped(h.id));
-  const counter = open.find(h => sinOf(h) === sin), later = open.find(h => clock(h.time) > nowMins());
+  const counter = open.find(h => sinOf(h) === sin), later = open.find(h => jamOf(h) > nowMins());
   $('foeLevel').textContent = SINS[sin].sin + ' · ' + sinHours(sin) + ' · Level ' + foe.level;
   $('bossName').textContent = BOSSES[foe.who];
   $('bossText').textContent = foe.hp + '/' + foe.max + ' HP';
   $('bossBar').style.width = (foe.hp / foe.max * 100) + '%';
-  $('foeNote').textContent = counter ? 'Lawan pakai: ' + counter.name : later ? 'Jam ini aman. Berikutnya ' + later.time.replace(':', '.') + ', ' + later.name : 'Quest hari ini beres. ' + SINS[sin].act;
+  $('foeNote').textContent = counter ? 'Lawan pakai: ' + counter.name : later ? 'Jam ini aman. Berikutnya ' + hhmm(jamOf(later)) + ', ' + later.name : 'Quest hari ini beres. ' + SINS[sin].act;
   $('arena').style.setProperty('--foe', INK[foe.who]);
   $('boss').innerHTML = bossSvg(foe, false);
   $('foes').replaceChildren(...SINS.map((s, i) => {
@@ -2412,7 +2466,7 @@ $('file').onchange = async e => {
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v25';
+const VERSI = 'quest-v26';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
