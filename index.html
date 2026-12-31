@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Quest">
 <meta name="theme-color" content="#d90f2b">
-<link rel="apple-touch-icon" href="icon-180-3d.png">
+<link rel="apple-touch-icon" href="icon-180-2d.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-180-3d.png">
+<link rel="icon" href="icon-180-2d.png">
 <title>Quest Harian</title>
 <style>
   @font-face { font-family:'Inter Tight'; src:url(fonts/inter-tight-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
@@ -404,8 +404,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;stroke:none" aria-hidden="true"><defs>
-  <linearGradient id="m-vol" x1=".3" y1="0" x2=".62" y2="1"><stop offset=".16" stop-color="#fff" stop-opacity=".42"/><stop offset=".16" stop-color="#fff" stop-opacity=".24"/><stop offset=".32" stop-color="#fff" stop-opacity=".24"/><stop offset=".32" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".68" stop-color="#000" stop-opacity="0"/><stop offset=".68" stop-color="#000" stop-opacity=".14"/><stop offset=".85" stop-color="#000" stop-opacity=".14"/><stop offset=".85" stop-color="#000" stop-opacity=".28"/></linearGradient>
-  <linearGradient id="m-tepi" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <pattern id="m-gores" width="46" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><path d="M3 6h17M24 7h5M9 9h7M30 25h11M4 27h6M33 28h4" stroke="#efede6" stroke-width="1.1" opacity=".5"/></pattern>
   <pattern id="m-dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="3" cy="3" r="1.25" fill="#121110" opacity=".5"/></pattern>
   <pattern id="m-stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 0h9v3.4H0z" fill="#121110"/></pattern>
   <pattern id="m-plaid" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M0 0h6v17H0zM0 0h17v6H0z" fill="#121110" opacity=".62"/><path d="M11 0h1.6v17H11zM0 11h17v1.6H0z" fill="#ffdf00"/></pattern>
@@ -1386,28 +1385,17 @@ function setFeel(id, v) {
 
 // Kolase guntingan: tiap potongan [titik, warna, motif, detail]. Detail tidak ikut jadi garis luar.
 const K = '#121110', PAPER = '#efede6', RED = '#d90f2b', BLUE = '#1b36e0', YEL = '#ffdf00', PINK = '#ff4f9e', CYAN = '#00c2e8';
-// Sudut dibulatin biar potongannya gembul
-const poly = (p, attrs, r = 8) => {
-  const t = p.split(' ').map(q => q.split(',').map(Number));
-  const ke = ([x, y], [a, b]) => { const d = Math.hypot(a - x, b - y) || 1, m = Math.min(r, d * .42) / d; return (x + (a - x) * m).toFixed(1) + ' ' + (y + (b - y) * m).toFixed(1); };
-  return `<path d="${t.map((v, i) => (i ? 'L' : 'M') + ke(v, t.at(i - 1)) + 'Q' + v.join(' ') + ' ' + ke(v, t[(i + 1) % t.length])).join('')}Z" ${attrs}/>`;
-};
-const gelap = (c, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.length < 7 ? c[(i + 1) / 2].repeat(2) : c.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-// Tiap potongan punya sisi tebal bertingkat di kanan bawah dan gradasi bertingkat di mukanya
+const poly = (p, attrs) => `<polygon points="${p}" ${attrs}/>`;
+// Kertas dan sablon datar: tepi kertas, tinta biru dan pink yang meleset, garis spidol, lalu motifnya digeser dikit dari warnanya
 const cutout = pieces => `<svg viewBox="-14 -28 188 218" style="stroke:none;overflow:visible" aria-hidden="true">${lapis(pieces)}</svg>`;
 function lapis(pieces) {
   const shape = pieces.filter(p => typeof p !== 'string' && !p[3]);
   const flat = c => shape.map(p => poly(p[0], `fill="${c}"`)).join('');
-  const tebal = ([p, c, motif, detail]) => {
-    const r = detail ? 4 : 8, muka = c === K ? '#2b2833' : c;
-    if (detail) return poly(p, `fill="${gelap(muka, .55)}" transform="translate(.8 1.6)"`, r) + poly(p, `fill="${muka}"`, r) + poly(p, 'fill="url(#m-vol)" opacity=".6"', r);
-    return [4, 3, 2, 1].map(n => poly(p, `fill="${gelap(muka, .74 - n * .11)}" transform="translate(${n * 1.1} ${n * 1.7})"`, r)).join('')
-      + poly(p, `fill="${muka}"`, r) + (motif ? poly(p, `fill="url(#${motif})" opacity=".45"`, r) : '')
-      + poly(p, 'fill="url(#m-vol)" stroke="url(#m-tepi)" stroke-width="1.6"', r);
-  };
-  return `<g style="stroke:${K};stroke-width:13;stroke-linejoin:round" transform="translate(5 7)">${flat(K)}</g>
-    <g style="stroke:${PAPER};stroke-width:12;stroke-linejoin:round">${flat(PAPER)}</g>
-    ${pieces.map(p => typeof p === 'string' ? p : tebal(p)).join('')}`;
+  const datar = ([p, c, motif, detail]) => poly(p, `fill="${c}"` + (detail ? '' : ` stroke="${c === K ? PAPER : K}" stroke-width="${c === K ? 1.8 : 2.6}" stroke-linejoin="bevel"`))
+    + (motif ? poly(p, `fill="url(#${motif})"` + (detail ? '' : ' transform="translate(1.6 -1.2)"')) : c === K && !detail ? poly(p, 'fill="url(#m-gores)"') : '');
+  return `<g style="stroke:${PAPER};stroke-width:14;stroke-linejoin:bevel">${flat(PAPER)}</g>
+    <g style="stroke:${CYAN};stroke-width:3" transform="translate(-6 4)">${flat(CYAN)}</g><g style="stroke:${PINK};stroke-width:3" transform="translate(6 -3)">${flat(PINK)}</g>
+    ${pieces.map(p => typeof p === 'string' ? p : datar(p)).join('')}`;
 }
 const pen = (d, c = K, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
 const word = (x, y, size, c, text, turn = 0) => `<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="middle" transform="rotate(${turn} ${x} ${y})" style="font-family:var(--poster);font-weight:900;font-synthesis:none">${text}</text>`;
@@ -2939,7 +2927,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v31';
+const VERSI = 'quest-v32';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
