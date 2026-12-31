@@ -423,7 +423,7 @@
       <h2 id="bossName"></h2>
       <div class="hp"><div class="rule"><i id="bossBar"></i></div><span class="pill mono" id="bossText"></span></div>
       <div class="dial" id="dial"><i class="muka"></i>
-        <button id="pusat" aria-label="Colek gecko"><span class="fighter" id="hero"></span><b id="hitung"></b></button>
+        <button id="pusat" aria-label="Colek Jabrik"><span class="fighter" id="hero"></span><b id="hitung"></b></button>
         <p id="omong" role="status" hidden></p>
       </div>
       <div class="hp me"><span class="pill mono" id="meText"></span><div class="rule"><i id="meBar"></i></div></div>
@@ -1708,7 +1708,7 @@ function struck(sin, before, hp, msg) {
     <header><b class="move">${ransom(JURUS[who][0])}</b><div class="hpbar"><i></i></div></header>
     <div class="impact"></div><div class="side a">${heroSvg()}</div><div class="side b">${bossSvg({ who, tier }, false)}</div>
     <span class="hitword">${ransom(JURUS[who][1])}</span><span class="hitnum">-${lost}</span>
-    <strong class="ko-text">HP habis!</strong></div><div class="flash"></div></div>`;
+    <strong class="ko-text">Jabrik tepar!</strong></div><div class="flash"></div></div>`;
   document.body.append(f);
   fightTimer = setTimeout(() => f.remove(), 3780);
   toast(msg || '-' + lost + ' HP. XP lu tetap');
@@ -2353,7 +2353,7 @@ const RAYUAN = [
   ['Ada jalan pintas nih. Jangan bilang siapa-siapa.', 'Kerja jujur? Lama, bos.', 'Ambil semua dulu, mikirnya belakangan.'],
   ['Sepiring lagi. Perut gw melar kok.', 'Kenyang itu mitos.', 'Itu ga dimakan? Buat gw ya.']
 ];
-const SEMANGAT = ['Tokek mah bunyi doang. Gw gerak.', 'Nempel terus, jangan lepas.', 'Ekor putus aja bisa tumbuh lagi. Gas ulang.', 'Satu quest dulu. Baru jemuran.', 'Gw manjat tembok. Lu cukup berdiri.', 'Pelan gapapa. Asal ga lepas dari tembok.'];
+const SEMANGAT = ['Gw Jabrik. Rambut berdiri, lu juga dong.', 'Tokek mah bunyi doang. Gw gerak.', 'Nempel terus, jangan lepas.', 'Ekor putus aja bisa tumbuh lagi. Gas ulang.', 'Satu quest dulu. Baru jemuran.', 'Gw manjat tembok. Lu cukup berdiri.', 'Pelan gapapa. Asal ga lepas dari tembok.'];
 let omongTimer;
 function ngomong(node, teks) {
   replay(node, 'colek');
@@ -2549,7 +2549,7 @@ function render() {
   $('hero').innerHTML = heroSvg();
   const hp = hpOf(dayKey());
   $('hero').className = 'fighter' + (hp ? hp < 40 ? ' lemes' : '' : ' tepar');
-  $('meText').textContent = 'Lu ' + hp + '/100 HP';
+  $('meText').textContent = 'Jabrik ' + hp + '/100 HP';
   $('meBar').style.width = hp + '%';
 
   // Tahap timer ikut jadwal tiap ganti hari; sesudah itu bebas diubah
@@ -2942,7 +2942,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v34';
+const VERSI = 'quest-v35';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
