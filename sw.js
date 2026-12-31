@@ -1,5 +1,5 @@
 // Ambil versi terbaru kalau online, pakai simpanan kalau offline
-const CACHE = 'quest-v30';
+const CACHE = 'quest-v31';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180-3d.png', 'icon-512-3d.png',
   'fonts/inter-tight-latin-wght-normal.woff2', 'fonts/jetbrains-mono-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
