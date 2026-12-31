@@ -483,7 +483,7 @@
       <p id="tipText"></p>
     </details>
     <details class="card advice">
-      <summary><span><span class="dim">7 dosa, 7 jam rawan</span><b>Lihat semua monster</b></span></summary>
+      <summary><span><span class="dim">Jam mangkal dan cara ngusirnya</span><b>Kenalan sama gengnya</b></span></summary>
       <ul id="foes"></ul>
       <p class="dim">Tujuh dosa ini daftar dari tradisi Kristen, dipakai di sini cuma sebagai tema. Jam tanpa riset gw tentuin dari jadwal lu.</p>
     </details>
@@ -686,13 +686,13 @@ const clock = t => late(+t.slice(0, 2) * 60 + +t.slice(3));
 const nowMins = () => { const d = new Date(); return late(d.getHours() * 60 + d.getMinutes()); };
 // Tujuh dosa, urut dari 03.00 sampai 03.00 lagi. foes = nomor gambar yang gantian muncul tiap level.
 const SINS = [
-  { sin: 'Malas', from: 180, foes: [0, 2], act: 'Bangun, minum, kena cahaya pagi, langsung gerak.', why: 'Habis bangun, otak butuh waktu buat melek. Biasanya sampai 30 menit, lebih lama kalau kurang tidur.' },
-  { sin: 'Sombong', from: 420, foes: [4], act: 'Kerjain yang bikin gengsi: lamar kerja, belajar dari dasar.', why: 'Belum ketemu riset soal jamnya. Ditaruh di sini karena ini jam lu ngelamar dan belajar.' },
-  { sin: 'Marah', from: 660, foes: [5], act: 'Makan dulu, tulis isi kepala, baru bales chat.', why: 'Riset 21 hari nemuin orang lebih gampang marah pas lapar, jadi ditaruh sekitar makan siang.' },
-  { sin: 'Iri', from: 780, foes: [3], act: 'Bikin sesuatu buat fanbase, jangan cuma scroll.', why: 'Scroll doang bisa mancing iri, walau efeknya beda tiap orang. Ditaruh di jam lu buka sosmed.' },
-  { sin: 'Serakah', from: 900, foes: [6], act: 'Beresin satu hal sampai selesai, tanpa jalan pintas.', why: 'Ada riset yang nemuin orang lebih gampang curang siang-sore daripada pagi. Hasilnya masih diperdebatkan.' },
-  { sin: 'Rakus', from: 1080, foes: [7], act: 'Makan secukupnya, main game pakai batas waktu.', why: 'Rasa lapar alami memuncak sekitar jam 20.00, termasuk pengen manis dan asin.' },
-  { sin: 'Nafsu', from: 1230, foes: [1], act: 'Stop game, HP jauh dari kasur, tidur.', why: 'Riset kecil nemuin aktivitas seksual paling sering jam 23.00-01.00, terutama karena itu jam di kasur.' }
+  { sin: 'Malas', from: 180, foes: [0, 2], act: 'Kabur dari kasur. Minum, kena matahari, gerak.', why: 'Otak butuh sampai 30 menit buat melek. Kurang tidur? Bisa lebih lama.' },
+  { sin: 'Sombong', from: 420, foes: [4], act: 'Kirim lamarannya. Belajar dari nol juga ga malu-maluin.', why: 'Soal jamnya belum ada riset yang gw temuin. Dia mangkal di sini karena ini jam lu ngelamar dan belajar.' },
+  { sin: 'Marah', from: 660, foes: [5], act: 'Makan dulu, baru bales chat-nya.', why: 'Riset 21 hari nemuin orang laper lebih gampang ngamuk. Makanya dia muncul deket makan siang.' },
+  { sin: 'Iri', from: 780, foes: [3], act: 'Bikin sesuatu. Jangan cuma nontonin hidup orang.', why: 'Kebanyakan scroll bisa mancing iri, walau efeknya beda tiap orang. Dia nongkrong di jam lu buka sosmed.' },
+  { sin: 'Serakah', from: 900, foes: [6], act: 'Kelarin satu aja, sampai tuntas. Ga pakai jalan tikus.', why: 'Ada riset yang bilang orang lebih gampang curang siang-sore daripada pagi. Masih diperdebatkan sih.' },
+  { sin: 'Rakus', from: 1080, foes: [7], act: 'Makan secukupnya. Main game ada jam bubarnya.', why: 'Laper alami memuncak sekitar jam 20.00, apalagi yang manis sama asin.' },
+  { sin: 'Nafsu', from: 1230, foes: [1], act: 'Game mati, HP jauhin, badan rebahin.', why: 'Makin malem makin gampang bilang "sekali lagi". Yang bayar badan lu besok pagi.' }
 ];
 const sinAt = m => SINS.findLastIndex(s => m >= s.from);
 const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0');
@@ -1325,7 +1325,7 @@ function strike(t, key, sin, apply, msg, at) {
   t.hit[key] = sin;
   today(); save(); render();
   fight(foe, dead);
-  const big = levelInfo(totalXp()).level > level ? 'Naik level!' : dead ? 'Monster ' + SINS[sin].sin + ' naik ke level ' + (foe.level + 1) : !full && isFull(dayKey()) ? 'Semua beres hari ini. +30 XP' : '';
+  const big = levelInfo(totalXp()).level > level ? 'Naik level!' : dead ? BOSSES[foe.who] + ' tumbang, baliknya level ' + (foe.level + 1) : !full && isFull(dayKey()) ? 'Semua beres hari ini. +30 XP' : '';
   burst(at?.x ?? innerWidth / 2, at?.y ?? innerHeight / 2, big ? 28 : 10);
   toast(big || msg);
   big ? beep(523, 659, 784, 1047) : beep(660, 880);
@@ -1503,141 +1503,139 @@ function pose(jenis, t) {
 }
 
 const INK = ['#d90f2b', '#5a2bd6', '#f05a00', '#00897a', '#c4127a', '#23852b', '#1b36e0', '#93400f'];
+// Bantuan gambar: sepasang kiri-kanan, deret gigi, dan segi banyak
+const duo = g => [...g(x => x), ...g(x => 160 - x)];
+const gigi = (x1, x2, y, h, n) => Array.from({ length: n }, (_, i) => { const w = (x2 - x1) / n, a = x1 + i * w; return [`${a.toFixed(1)},${y} ${(a + w).toFixed(1)},${y} ${(a + w * (i % 2 ? .4 : .6)).toFixed(1)},${(y + h * (i % 2 ? .8 : 1)).toFixed(1)}`, PAPER, '', 1]; });
+const segi = (cx, cy, r, n, geser = 0) => Array.from({ length: n }, (_, i) => { const a = (i + geser) / n * Math.PI * 2; return (cx + Math.cos(a) * r).toFixed(1) + ',' + (cy + Math.sin(a) * r).toFixed(1); }).join(' ');
+const mataTajam = (down, y, w, warna = PAPER) => down ? [...knocked(58, y, 14), ...knocked(102, y, 14)] : duo(m => [
+  [`${m(38)},${y - 13} ${m(75)},${y + 1} ${m(72)},${y + 13} ${m(46)},${y + 11}`, warna, ''], [`${m(57)},${y - 1} ${m(68)},${y + 2} ${m(66)},${y + 11} ${m(58)},${y + 10}`, K, '', 1], pen(`M${m(34)} ${y - 17}L${m(77)} ${y - 1}`, K, w)]);
 const ART = [
-  // Raja Rebahan: raja ngantuk ketimbun selimut di sofa
+  // Kasur Posesif: kasur yang meluk dan ga mau ngelepas
   down => [
-    ['4,150 12,118 32,116 36,150 126,148 130,114 150,116 162,150 156,186 8,186', BLUE, 'm-stripe'],
-    ['22,152 24,112 38,82 64,66 102,67 128,86 140,116 140,152', RED, 'm-dots'],
-    ['46,74 32,34 57,50 68,20 84,48 112,28 108,72 78,64', YEL, 'm-dots'],
-    ['64,48 71,40 77,49 70,57', RED, '', 1], ['92,50 99,45 102,54 95,58', BLUE, '', 1],
-    ...(down ? [...knocked(54, 98), ...knocked(102, 98)] : [
-      ['36,98 68,95 65,110 42,112', PAPER, '', 1], ['88,95 122,98 116,112 92,110', PAPER, '', 1],
-      ['52,103 62,102 60,111 52,111', K, '', 1], ['98,102 108,103 107,112 99,111', K, '', 1],
-      pen('M34 98L69 95M87 95L124 98', K, 5), pen('M44 118l16-1M96 117l16 1', K, 2.5)]),
-    ['60,118 96,116 102,136 80,147 56,138', K, '', 1], ['66,138 80,130 94,136 80,146', PINK, '', 1], ['66,118 76,117 72,126', PAPER, '', 1], ['82,117 92,116 88,124', PAPER, '', 1],
-    ['-2,154 40,146 78,156 118,145 164,152 166,184 -4,186', PAPER, 'm-plaid'],
-    ['28,142 52,138 58,154 34,160', RED, 'm-dots'], ['106,140 130,140 128,158 104,156', RED, 'm-dots'],
-    pen('M36 158l-2-8M44 157l-2-8M112 156l1-8M120 157l1-8', K, 2.5),
-    ...(down ? [] : [pen('M126 60h15l-15 17h16', K, 5), pen('M144 30h12l-12 13h13', K, 4)])
+    pen('M34 14L18 6L32 -2L16 -10L30 -18M128 10L144 2L130 -6L146 -14L132 -22', K, 4),
+    ...duo(m => [[`${m(42)},166 ${m(64)},166 ${m(60)},186 ${m(44)},186`, K, '']]),
+    ['30,8 128,2 136,168 26,174', RED, ''], ['39,30 121,26 127,158 36,163', '#ff5a4d', 'm-dots', 1],
+    ['20,2 54,-10 108,-14 142,-2 134,30 104,24 58,27 26,34', PAPER, 'm-stripe'], ['64,-4 98,-7 100,15 66,18', YEL, '', 1], word(82, 13, 18, K, 'ZZZ', -4),
+    ...(down ? [...knocked(58, 54, 13), ...knocked(103, 52, 13)] : [
+      ['42,42 76,42 74,66 48,68', PAPER, ''], ['86,41 120,38 116,64 88,65', PAPER, ''],
+      ['42,42 76,42 75,54 45,56', RED, '', 1], ['86,41 120,38 118,52 87,53', RED, '', 1],
+      ['56,55 68,54 67,65 58,66', K, '', 1], ['94,53 106,52 105,63 96,64', K, '', 1], pen('M42 56L76 54M86 53L120 51', K, 4)]),
+    ['42,80 120,76 126,112 104,132 60,134 38,114', K, ''], ...gigi(45, 118, 81, 18, 6),
+    ['62,106 102,103 108,148 114,172 88,166 74,176 56,168 58,146', BLUE, 'm-plaid'],
+    ...duo(m => [[`${m(30)},84 ${m(4)},76 ${m(-10)},102 ${m(0)},132 ${m(26)},142 ${m(36)},126 ${m(16)},116 ${m(12)},104 ${m(30)},104`, RED, 'm-stripe'],
+      [`${m(22)},120 ${m(48)},116 ${m(42)},124 ${m(52)},130 ${m(42)},134 ${m(46)},144 ${m(22)},142`, K, '']])
   ],
-  // Si Begadang: burung hantu kurang tidur dan kaleng kopinya
+  // Mata Panda: panda begadang, hoodie, stik game
   down => [
-    ['34,92 2,64 6,104 -8,126 12,130 14,158 40,144', K, 'm-dots'], ['128,92 160,62 156,104 170,124 150,130 148,158 122,144', K, 'm-dots'],
-    ['44,164 70,164 76,185 36,185', YEL, 'm-stripe'], ['92,164 118,164 126,185 86,185', YEL, 'm-stripe'],
-    ['34,68 24,12 56,38 106,38 138,10 128,68 140,112 124,170 40,172 22,114', '#5a2bd6', 'm-dots'],
-    ['56,118 106,116 110,164 52,166', PAPER, 'm-news'],
-    ['34,60 78,58 82,106 36,110', K, ''], ['84,58 128,60 126,110 80,106', K, ''],
-    ...(down ? [...knocked(58, 84, 16), ...knocked(104, 84, 16)] : [
-      ['40,72 56,64 72,70 76,86 66,100 48,99 39,87', PAPER, ''], ['122,72 106,64 90,70 86,86 96,100 114,99 123,87', PAPER, ''],
-      ['53,78 66,79 65,92 54,91', K, '', 1], ['97,79 110,78 109,91 98,92', K, '', 1],
-      pen('M43 88l8-3M44 94l8-5M72 82l-6 1M119 88l-8-3M118 94l-8-5M90 82l6 1', RED, 1.8),
-      ['34,56 80,68 78,78 35,72', '#5a2bd6', ''], ['128,56 82,68 84,78 127,72', '#5a2bd6', '']]),
-    pen('M42 114l30-3M46 119l22-2M90 111l30 3M94 117l22 2', PINK, 3),
-    ['70,98 92,98 81,122', '#f05a00', 'm-stripe'],
-    ['106,120 134,115 140,156 112,161', CYAN, ''], ['105,117 134,112 135,119 106,124', PAPER, '', 1],
-    ['127,124 114,142 123,141 119,156 133,137 124,138', YEL, '', 1],
-    ['98,136 124,130 126,144 102,150', '#5a2bd6', 'm-dots'], pen('M118 133l2 10M111 135l2 10', K, 2.5)
+    ...duo(m => [[`${m(40)},28 ${m(16)},14 ${m(22)},-10 ${m(46)},-14 ${m(64)},8`, K, ''], [`${m(32)},10 ${m(34)},-2 ${m(46)},-2 ${m(50)},8`, '#5a2bd6', '', 1], [`${m(44)},168 ${m(76)},168 ${m(76)},186 ${m(34)},186`, K, '']]),
+    ['60,12 54,-20 72,-6 80,-28 90,-6 106,-20 100,12', '#5a2bd6', 'm-stripe'],
+    ['42,90 118,90 136,136 128,174 32,174 24,136', '#5a2bd6', 'm-dots'],
+    ['32,22 60,4 100,4 128,22 138,58 118,90 80,100 42,90 22,58', PAPER, ''],
+    ...duo(m => [[`${m(32)},34 ${m(66)},38 ${m(74)},62 ${m(60)},84 ${m(36)},78 ${m(26)},56`, K, '']]),
+    ...(down ? [...knocked(52, 58, 13), ...knocked(108, 58, 13)] : duo(m => [[segi(m(52), 58, 14, 8, .5), YEL, '', 1], [segi(m(54), 59, 4, 6), K, '', 1],
+      pen(`M${m(39)} 54l${m(8) - m(0)} 3M${m(41)} 67l${m(6) - m(0)} -4M${m(65)} 50l${m(0) - m(6)} 4`, RED, 1.8), pen(`M${m(36)} 76l${m(16) - m(0)} 5M${m(38)} 82l${m(12) - m(0)} 4`, '#5a2bd6', 2.5)])),
+    ['73,66 87,66 80,74', K, '', 1], ['62,80 98,79 92,93 68,94', K, '', 1], ...gigi(64, 96, 80, 9, 5),
+    ['56,104 104,101 106,122 58,125', YEL, '', 1], word(81, 119, 16, K, '3 PAGI', -3),
+    ...duo(m => [[`${m(34)},104 ${m(10)},128 ${m(22)},156 ${m(44)},154 ${m(36)},132`, '#5a2bd6', 'm-stripe']]),
+    ['46,130 114,130 130,162 112,170 100,154 60,154 48,170 30,162', RED, ''], pen('M50 142h14M57 135v14', PAPER, 4),
+    [segi(102, 138, 4, 6), YEL, '', 1], [segi(110, 146, 4, 6), CYAN, '', 1],
+    ...duo(m => [[`${m(26)},142 ${m(44)},136 ${m(48)},152 ${m(32)},160`, K, '']])
   ],
-  // Tuan Nanti Aja: siput bercangkang jam weker
+  // Janji Besok: siput yang bawa jam weker, ga pernah nyampe
   down => [
-    ['20,92 4,44 18,40 36,88', '#f05a00', ''], ['42,88 48,34 62,37 56,92', '#f05a00', ''],
-    ['68,60 70,32 88,24 104,40 90,58', RED, 'm-dots'], ['114,42 128,26 148,36 150,62 130,62', RED, 'm-dots'], ['104,44 104,22 116,22 114,44', K, ''],
-    ['2,184 20,162 24,124 12,100 30,82 60,86 70,112 64,142 90,156 156,158 170,184', '#f05a00', 'm-dots'],
-    ['110,48 138,56 156,78 160,106 148,134 124,150 98,150 72,136 60,110 64,80 84,56', K, ''],
-    ['110,60 133,67 147,84 149,106 139,127 121,138 100,138 82,127 73,108 76,85 90,67', PAPER, 'm-news'],
-    pen('M111 65v8M144 101h-8M110 133v-8M78 100h8', K, 4),
-    pen('M110 100L96 80', K, 7), pen('M110 100L134 92', RED, 6), ['104,95 114,94 116,105 105,106', K, '', 1],
-    ...(down ? [...knocked(11, 38, 15), ...knocked(55, 32, 15)] : [
-      ['-4,34 6,22 20,24 28,38 20,52 4,52', PAPER, ''], ['40,28 50,16 64,18 72,32 64,46 48,46', PAPER, ''],
-      ['8,38 19,38 18,49 9,49', K, '', 1], ['52,32 63,32 62,43 53,43', K, '', 1],
-      ['-6,32 4,18 22,20 30,38', RED, 'm-stripe'], ['38,26 48,12 66,14 74,32', RED, 'm-stripe']]),
-    pen(down ? 'M26 122L36 114L52 120' : 'M22 112L38 122L58 108', K, 5),
-    ['70,160 142,154 145,177 73,182', PAPER, ''], word(108, 176, 21, K, 'NANTI', -4)
+    pen('M78 40L72 26M138 40L144 26', K, 5), ['56,50 64,22 92,16 100,40', RED, 'm-stripe'], ['116,40 124,16 152,22 160,50', RED, 'm-stripe'], ['102,30 106,10 112,10 116,30', K, ''],
+    ['0,186 4,150 6,108 26,92 52,100 58,144 122,146 168,176 172,186', '#f05a00', 'm-dots'],
+    [segi(108, 92, 56, 11), K, ''], [segi(108, 92, 45, 11), PAPER, 'm-news', 1],
+    word(108, 64, 14, K, 'NTAR'), word(82, 97, 12, K, 'NTAR', -8), word(134, 97, 12, K, 'NTAR', 8), word(108, 130, 14, RED, 'BESOK'),
+    pen('M108 92L92 74M108 92L132 80', K, 6), pen('M108 92L118 118', RED, 3), [segi(108, 92, 6, 7), RED, '', 1],
+    ['12,104 -4,50 10,46 26,98', '#f05a00', ''], ['32,98 36,42 50,44 46,102', '#f05a00', ''],
+    ...(down ? [...knocked(2, 38, 13), ...knocked(46, 34, 13)] : [
+      ['-14,42 -6,22 16,22 22,42 6,54', PAPER, ''], ['30,38 36,18 58,18 64,38 48,50', PAPER, ''],
+      ['-14,42 -6,22 16,22 22,42', '#f05a00', '', 1], ['30,38 36,18 58,18 64,38', '#f05a00', '', 1], pen('M-14 42H22M30 38H64', K, 4),
+      ['4,43 13,43 11,50 6,50', K, '', 1], ['47,39 56,39 54,46 49,46', K, '', 1]]),
+    pen('M12 126Q30 120 48 130', K, 4), ['34,124 43,127 38,137', PAPER, '', 1],
+    pen('M10 142l12 6M12 150l12-10', PAPER, 3),
+    ['60,150 152,142 156,172 64,180', YEL, ''], word(108, 172, 26, K, 'BESOK!', -5), [segi(68, 156, 3, 6), K, '', 1], [segi(146, 149, 3, 6), K, '', 1]
   ],
-  // Monster Scroll: ponsel lapar yang narik jempol
+  // Layar Laper: ponsel retak yang nelen waktu
   down => [
-    ['42,92 14,82 0,114 16,122 24,102 42,112', K, 'm-dots'], ['-10,134 -4,110 22,112 30,134 18,126 12,142 4,128', '#00897a', 'm-dots'],
-    ['122,90 150,78 160,44 146,38 138,62 122,68', K, 'm-dots'], ['136,50 128,24 143,34 148,14 157,32 172,22 168,52', '#00897a', 'm-dots'],
-    ['50,164 76,164 82,186 42,186', K, ''], ['94,164 118,163 128,185 92,186', K, ''],
-    ['40,26 24,-14 64,10', PINK, 'm-stripe'], ['96,8 132,-18 126,24', PINK, 'm-stripe'],
-    ['36,10 124,5 130,168 42,173', '#00897a', 'm-dots'],
-    ['45,24 117,20 122,150 50,154', K, ''], ['70,13 94,12 94,17 70,18', K, '', 1],
-    ...(down ? [...knocked(64, 62, 15), ...knocked(104, 60, 15)] : [
-      ['48,42 82,58 78,80 54,78', YEL, ''], ['117,38 86,57 92,79 116,74', YEL, ''],
-      pen('M66 68m-3 0h5v5h-9v-10h13v14', K, 2.6), pen('M103 65m-3 0h5v5h-9v-10h13v14', K, 2.6)]),
-    ['51,98 119,93 115,132 86,144 56,136', RED, ''],
-    ['51,98 60,113 68,97 78,113 86,96 96,111 103,94 112,108 119,93', PAPER, '', 1], ['56,136 65,122 74,140 86,126 96,140 106,122 115,132 86,144', PAPER, '', 1],
-    pen('M118 26L104 34L108 42L96 46M104 34L98 28', PAPER, 2),
-    ['112,-6 130,-10 142,2 140,18 126,24 112,16', RED, ''], word(127, 13, 18, '#fff', '99+', -6)
+    ['0,14 9,5 17,12 26,4 34,14 18,33', PINK, ''],
+    ['44,66 12,52 -10,78 4,112 18,104 10,82 20,74 42,92', '#00897a', 'm-stripe'], ['2,102 22,98 30,118 20,114 16,128 8,116 -4,122', K, ''],
+    ['124,72 154,62 164,28 148,24 140,48 122,54', '#00897a', 'm-stripe'], ['142,32 136,12 148,18 154,4 160,18 172,14 166,36', K, ''],
+    ['52,160 76,158 78,186 44,186', K, ''], ['94,158 116,156 128,186 94,186', K, ''],
+    ['34,-8 122,-16 132,160 42,168', '#00897a', ''], ['44,4 113,-3 122,148 52,154', K, '', 1],
+    pen('M113 -2L98 14L106 22L90 32M98 14L82 8M52 152L62 138L56 130', PAPER, 2),
+    ...(down ? [...knocked(64, 38, 13), ...knocked(100, 35, 13)] : [
+      ['48,22 78,38 76,54 52,48', '#a6ff3d', '', 1], ['112,17 84,36 88,52 112,43', '#a6ff3d', '', 1],
+      ['63,32 69,35 67,50 62,48', K, '', 1], ['97,29 103,25 102,45 97,47', K, '', 1]]),
+    ['48,66 116,60 120,118 90,134 54,126', RED, '', 1], ...gigi(49, 116, 64, 20, 6),
+    ...gigi(55, 119, 124, -16, 5),
+    ['72,100 98,98 106,140 128,160 122,180 98,174 80,146', PINK, 'm-dots'], pen('M85 106L93 144L112 166', K, 2.5),
+    ['108,-26 142,-28 148,-4 114,0', RED, ''], word(128, -7, 18, PAPER, '99+', -3)
   ],
-  // Si Gengsi: merak berkacamata hitam yang bawa cermin
+  // Si Paling Jago: ayam jago berjaket kulit
   down => [
-    ...[-78, -52, -26, 0, 26, 52, 78].flatMap((deg, i) => move([
-      ['72,96 62,8 80,-20 98,8 88,96', i % 2 ? '#c4127a' : '#5a2bd6', 'm-stripe'],
-      ['70,8 80,-8 90,8 80,24', YEL, '', 1], ['75,8 80,0 85,8 80,16', K, '', 1]], deg, 80, 104, 0, 0)),
-    ['56,168 74,166 76,185 44,185', YEL, 'm-stripe'], ['88,166 106,168 118,185 86,185', YEL, 'm-stripe'],
-    ['50,112 66,98 98,98 114,114 118,150 100,172 60,172 44,150', '#c4127a', 'm-dots'],
-    ['64,118 98,118 92,162 72,162', PAPER, 'm-news'],
-    ['58,104 54,54 66,34 94,32 108,52 104,104', '#c4127a', ''],
-    ['68,34 62,12 74,22 80,4 86,22 98,10 94,34', YEL, ''],
-    ...(down ? [...knocked(66, 58, 13), ...knocked(96, 57, 13)] : [
-      ['46,46 80,50 114,44 110,66 92,70 82,56 72,70 52,68', K, ''],
-      ['56,52 66,53 60,63 55,62', PAPER, '', 1], ['92,53 102,51 98,63 92,64', PAPER, '', 1]]),
-    ['70,72 94,71 104,82 82,92', '#f05a00', ''], pen('M72 80L98 81', K, 2.5),
-    ['60,96 104,96 100,108 82,102 64,108', RED, ''],
-    ['112,122 134,116 138,128 114,136', '#c4127a', 'm-dots'],
-    ['130,82 146,76 160,86 160,106 146,116 130,108', K, ''], ['135,86 146,81 155,89 155,103 146,110 135,104', CYAN, '', 1], pen('M139 100L151 87M144 103L153 94', PAPER, 3), ['138,114 148,114 148,142 138,142', K, '']
+    ['108,130 134,58 152,60 132,140', CYAN, 'm-dots'], ['112,134 158,78 172,92 134,146', YEL, 'm-dots'], ['114,142 170,114 174,132 130,156', '#c4127a', 'm-stripe'],
+    pen('M64 160L60 178M98 160L102 178', K, 11), pen('M64 160L60 178M98 160L102 178', YEL, 6), ['38,186 58,172 80,186', YEL, ''], ['82,186 102,172 124,186', YEL, ''],
+    ['48,34 34,0 54,8 56,-22 74,0 86,-28 94,0 116,-18 110,8 128,4 112,36', RED, 'm-stripe'],
+    ['44,28 112,24 122,58 106,88 56,90 38,62', '#c4127a', ''],
+    ['38,92 122,90 136,146 110,166 50,168 24,148', K, ''], ['62,90 100,90 92,150 74,152', '#c4127a', 'm-dots', 1],
+    ['62,88 38,90 52,120 74,124', K, ''], ['100,88 122,88 112,118 90,124', K, ''],
+    ...[[34, 112], [32, 126], [35, 140], [124, 110], [127, 124], [126, 138]].map(([x, y]) => [segi(x, y, 3.4, 4), YEL, '', 1]),
+    ...(down ? [...knocked(60, 50, 14), ...knocked(100, 48, 14)] : [
+      ['32,38 128,32 122,58 94,62 82,48 72,63 42,62', K, ''], pen('M46 46L58 56M53 44L66 55M98 42L110 53', PAPER, 3)]),
+    ['62,62 98,59 112,74 84,94 58,78', YEL, ''], pen('M60 76L84 78L108 73', K, 3), ['74,88 92,86 90,112 82,118 76,110', RED, ''],
+    ['36,98 6,112 -6,142 10,140 12,154 28,146 34,132', K, ''],
+    ['122,96 150,96 160,66 150,56 138,62 138,78 118,82', K, ''], ['138,66 140,44 152,42 152,58 164,62 160,76 142,78', '#c4127a', ''],
+    [segi(82, 138, 14, 8, .5), YEL, ''], word(82, 145, 18, K, '#1', -6)
   ],
-  // Si Ngegas: tabung gas hijau yang udah mau meledak
+  // Sumbu Pendek: bom yang gampang meledak
   down => [
-    ['50,30 34,0 54,8 60,-22 78,2 96,-26 102,6 126,-6 112,32', RED, 'm-stripe'], ['64,30 58,10 72,16 80,-4 90,16 104,10 98,30', YEL, '', 1],
-    ['60,26 100,26 102,46 58,46', K, ''], ['48,40 112,40 112,52 48,52', '#93400f', ''],
-    ['34,112 6,96 -6,118 10,138 26,126 38,130', '#23852b', 'm-dots'], ['126,112 154,92 168,112 152,134 136,122 122,130', '#23852b', 'm-dots'],
-    ['36,64 54,48 108,48 126,64 134,110 126,156 106,170 54,170 34,156 26,110', '#23852b', 'm-dots'],
-    ['46,166 114,166 124,186 36,186', K, 'm-stripe'],
-    ...(down ? [...knocked(58, 84, 15), ...knocked(102, 84, 15)] : [
-      ['38,70 76,86 72,102 46,100', PAPER, ''], ['122,70 84,86 88,102 114,100', PAPER, ''],
-      ['56,84 67,88 65,98 56,97', K, '', 1], ['104,84 93,88 95,98 104,97', K, '', 1],
-      pen('M34 66L78 84M126 66L82 84', K, 7)]),
-    ['46,112 114,112 120,140 100,148 60,148 40,140', K, ''],
-    ['50,115 62,115 62,128 48,128', PAPER, '', 1], ['65,115 78,115 78,128 65,128', PAPER, '', 1], ['81,115 94,115 94,128 81,128', PAPER, '', 1], ['97,115 110,115 113,128 97,128', PAPER, '', 1],
-    ['48,131 62,131 62,144 52,142', PAPER, '', 1], ['65,131 78,131 78,145 65,145', PAPER, '', 1], ['81,131 94,131 94,145 81,145', PAPER, '', 1], ['97,131 113,131 108,142 97,144', PAPER, '', 1],
-    ['60,152 102,150 104,168 62,169', YEL, ''], word(82, 165, 13, K, 'PANAS', -2),
-    pen('M12 84l-12-8M20 76l-6-14M148 80l8-14M158 86l12-8', K, 4)
+    ...duo(m => [[`${m(46)},154 ${m(74)},160 ${m(74)},186 ${m(34)},186`, K, '']]),
+    pen('M80 40Q78 14 104 10', K, 8), pen('M80 40Q78 14 104 10', PAPER, 3),
+    ...(down ? [] : [['108,-28 114,-10 132,-18 126,0 144,8 126,16 130,32 112,24 102,36 98,18 82,16 94,4 84,-14 102,-10', RED, ''], ['109,-12 113,0 124,2 116,10 116,20 107,14 98,14 103,4', YEL, '', 1]]),
+    [segi(80, 104, 66, 13, .25), '#23852b', ''], [segi(80, 108, 55, 13, .25), '#2fb03a', 'm-dots', 1],
+    ['56,34 104,32 108,54 52,56', K, ''], ...[62, 74, 86, 98].map(x => [segi(x, 45, 3.6, 4), YEL, '', 1]),
+    ...mataTajam(down, 86, 9),
+    pen('M112 58l10 8M122 56l-8 12M106 66l8 6', RED, 3),
+    ['36,112 124,110 130,142 108,158 52,160 30,144', K, ''],
+    ...[0, 1, 2, 3, 4].flatMap(i => [[`${40 + i * 16},116 ${54 + i * 16},115 ${54 + i * 16},131 ${41 + i * 16},132`, i === 3 ? YEL : PAPER, '', 1], [`${42 + i * 15.5},136 ${55 + i * 15.5},135 ${54 + i * 15},150 ${45 + i * 15},151`, PAPER, '', 1]]),
+    ...duo(m => [[`${m(-12)},98 ${m(4)},84 ${m(24)},90 ${m(28)},112 ${m(12)},126 ${m(-10)},120`, '#23852b', 'm-stripe'], pen(`M${m(-2)} 100v14M${m(7)} 98v16`, K, 3),
+      [`${m(8)},122 ${m(30)},108 ${m(36)},118 ${m(16)},134`, K, ''], [`${m(20)},124 ${m(30)},118 ${m(32)},132`, PAPER, '', 1]]),
+    ...(down ? [] : [pen('M-4 66l-10-8M4 54l-6-12M164 66l10-8M156 54l6-12', K, 4)])
   ],
-  // Tikus Cuan: tikus yang meluk karung koin
+  // Tikus Berdasi: rapi di luar, licik di dalem
   down => [
-    ['112,160 146,166 164,146 170,118 162,118 154,142 142,152 114,146', PINK, ''],
-    ['48,166 74,166 74,186 34,186', K, ''], ['88,166 112,166 128,186 88,186', K, ''],
-    ['38,104 60,90 104,90 124,108 130,150 114,172 48,172 32,150', '#1b36e0', 'm-dots'],
-    ['42,44 16,40 6,18 20,-4 44,-4 58,18', '#1b36e0', 'm-dots'], ['36,32 20,30 15,16 24,4 40,6 47,20', PINK, '', 1],
-    ['118,44 144,40 154,18 140,-4 116,-4 102,18', '#1b36e0', 'm-dots'], ['124,32 140,30 145,16 136,4 120,6 113,20', PINK, '', 1],
-    ['40,34 60,16 100,16 120,34 124,64 102,86 80,104 58,86 36,64', '#1b36e0', ''],
-    ...(down ? [...knocked(60, 48, 14), ...knocked(100, 48, 14)] : [
-      ['44,42 74,46 72,64 50,62', PAPER, ''], ['116,42 86,46 88,64 110,62', PAPER, ''],
-      word(61, 62, 18, '#23852b', '$'), word(99, 62, 18, '#23852b', '$'), pen('M40 38L76 45M120 38L84 45', K, 5)]),
-    ['72,78 88,78 80,88', K, '', 1], ['72,92 80,95 80,112 73,111', PAPER, ''], ['81,95 88,92 87,111 81,112', PAPER, ''],
-    pen('M62 80L34 74M62 85L36 90M98 80L126 74M98 85L124 90', K, 2.5),
-    ['58,112 72,120 90,120 104,112 118,146 108,174 54,174 44,146', YEL, 'm-dots'], ['64,110 98,110 92,122 70,122', '#93400f', ''], word(81, 160, 32, K, 'Rp', -4),
-    ['34,120 58,126 60,140 36,142', '#1b36e0', ''], ['128,120 104,126 102,140 126,142', '#1b36e0', ''],
-    pen('M50 129v9M55 130v8M112 129v9M107 130v8', PAPER, 2)
+    ['34,164 6,162 -12,130 -2,122 12,146 36,148', PINK, ''],
+    ...duo(m => [[`${m(50)},38 ${m(16)},42 ${m(2)},14 ${m(18)},-14 ${m(46)},-14 ${m(62)},14`, BLUE, 'm-dots'], [`${m(42)},28 ${m(22)},30 ${m(13)},13 ${m(24)},-3 ${m(42)},-3 ${m(50)},14`, PINK, '', 1], [`${m(44)},168 ${m(74)},168 ${m(74)},186 ${m(32)},186`, K, '']]),
+    ['34,96 126,94 138,174 22,174', K, ''], ['58,92 102,92 86,142 76,142', PAPER, '', 1],
+    ['38,28 58,10 102,10 122,28 118,58 98,82 80,98 62,82 42,58', BLUE, ''],
+    ['44,26 58,-4 84,-12 112,0 118,26 94,12 66,14', K, ''],
+    ...mataTajam(down, 46, 6, YEL),
+    ['70,76 90,76 80,88', K, '', 1], pen('M60 74L30 66M60 79L32 82M100 74L130 66M100 79L128 82', K, 2.5),
+    ['70,90 79,92 79,108 71,106', PAPER, ''], ['81,92 90,90 89,106 81,108', YEL, ''],
+    ['72,110 88,110 86,120 96,146 81,162 66,146 75,120', RED, 'm-stripe'],
+    ['58,92 74,112 62,128 46,98', K, ''], ['102,92 88,112 100,128 116,98', K, ''],
+    ['104,132 112,106 126,112 122,130', '#2fb03a', ''], ['124,130 138,104 152,112 142,130', '#2fb03a', ''],
+    pen('M114 134v-9h26v8', K, 5), ['92,134 162,128 168,170 98,177', YEL, 'm-dots'], word(130, 164, 30, K, 'Rp', -5),
+    ['122,104 146,112 152,130 134,134 124,128', K, ''], ['128,122 148,120 148,134 130,136', BLUE, ''],
+    ['36,102 14,118 18,142 38,146 42,130', K, ''], ['26,132 46,130 48,146 30,150', BLUE, '']
   ],
-  // Perut Karung: karung goni bermulut lebar, pegang garpu dan paha ayam
+  // Perut Karet: mulutnya di perut, isinya ga ada dasarnya
   down => [
-    ['44,46 34,8 56,20 66,-2 80,16 96,-4 104,20 126,6 116,46', '#93400f', 'm-stripe'], ['48,38 112,36 114,50 46,52', RED, ''],
-    ['30,104 8,88 0,60 14,56 22,78 40,88', '#93400f', ''], ['130,104 150,90 156,68 144,62 136,80 120,88', '#93400f', ''],
-    ['0,62 -2,32 -10,30 -10,2 -4,2 -3,20 2,20 2,0 8,0 9,20 14,20 14,2 20,2 21,30 13,33 15,62', PAPER, ''],
-    ['144,66 146,42 134,28 136,6 152,-4 168,8 168,30 156,42 156,66', '#f05a00', 'm-dots'], ['145,46 156,46 158,72 164,78 154,84 144,80', PAPER, ''],
-    ['46,50 114,48 136,84 144,136 128,176 34,178 16,138 24,84', '#93400f', 'm-dots'],
-    ['44,172 74,172 76,186 34,186', K, ''], ['88,172 118,172 130,186 86,186', K, ''],
-    ...(down ? [...knocked(60, 72, 13), ...knocked(100, 71, 13)] : [
-      ['46,62 74,60 74,82 50,84', PAPER, ''], ['114,60 86,59 86,81 110,82', PAPER, ''],
-      ['62,66 72,66 72,76 63,77', K, '', 1], ['88,66 98,65 97,76 88,76', K, '', 1]]),
-    ['28,94 132,92 134,130 112,158 50,160 26,132', K, ''], ['48,142 80,128 112,140 102,154 58,156', PINK, '', 1],
-    ['30,95 44,95 38,112', PAPER, '', 1], ['48,95 64,95 56,114', PAPER, '', 1], ['68,94 86,94 77,112', PAPER, '', 1], ['90,94 108,94 99,114', PAPER, '', 1], ['112,93 130,93 122,111', PAPER, '', 1],
-    ['110,150 122,150 124,172 112,166', CYAN, '', 1]
+    ...duo(m => [[`${m(38)},164 ${m(72)},170 ${m(72)},186 ${m(28)},186`, K, '']]),
+    ['46,42 34,8 52,18 56,-14 70,10 82,-24 92,10 108,-12 110,18 126,8 114,42', YEL, 'm-stripe'],
+    ['42,34 118,32 130,70 158,108 150,158 114,178 46,178 10,158 2,108 30,70', '#93400f', 'm-dots'],
+    ...(down ? [...knocked(62, 52, 12), ...knocked(98, 52, 12)] : duo(m => [[`${m(46)},42 ${m(76)},50 ${m(73)},65 ${m(50)},62`, PAPER, ''], [`${m(62)},52 ${m(71)},54 ${m(69)},63 ${m(62)},62`, K, '', 1], pen(`M${m(42)} 39L${m(77)} 48`, K, 6)])),
+    pen('M66 73L74 77L80 73L86 77L94 73', K, 3),
+    pen('M22 82Q80 94 138 82', K, 9), pen('M22 82Q80 94 138 82', RED, 5),
+    ['14,102 146,100 142,142 112,166 48,166 18,144', K, ''], ...gigi(17, 143, 102, 22, 8), ...gigi(48, 112, 164, -13, 5),
+    ['48,146 66,132 96,132 114,148 104,163 56,163', PINK, 'm-dots', 1], pen('M80 136v22', K, 2.5),
+    ['10,104 -10,92 -10,74 6,72 22,88', '#93400f', ''], ['-6,80 -10,44 -14,18 -8,16 -5,36 -2,36 -2,14 4,14 4,36 7,36 9,15 15,16 12,42 8,80', PAPER, ''],
+    ['150,104 170,92 170,74 154,72 138,88', '#93400f', ''], ['152,84 154,62 164,62 164,84', PAPER, ''], ['142,54 140,30 152,14 168,18 174,38 168,58 154,66', '#f05a00', 'm-dots'], pen('M150 30l6 8M160 28l4 8', K, 3)
   ]
 ];
+
 // Tiap tiga level monsternya dapet duri lebih banyak dan lebih panjang
 function spikes(tier) {
   const n = 3 + Math.min(tier, 4) * 2, long = 98 + Math.min(tier, 5) * 5;
@@ -1684,7 +1682,7 @@ function fight(foe, dead, force) {
     <svg class="marks" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 72L78 6"/><path d="M20 86L92 18"/><path d="M34 96L98 36"/></svg>
     ${shards}<span class="hitword">${ransom(sound)}</span><span class="hitnum">-1</span>
     ${combo > 1 ? `<span class="combo">Combo x${combo}</span>` : ''}
-    <strong class="ko-text">${BOSSES[who]} tumbang!</strong></div><div class="flash"></div></div>`;
+    <strong class="ko-text">${TUMBANG[who]}</strong></div><div class="flash"></div></div>`;
   document.body.append(f);
   fightTimer = setTimeout(() => f.remove(), dead ? 5760 : 3780);
 }
@@ -1702,9 +1700,9 @@ function struck(sin, before, hp, msg) {
   f.style.setProperty('--from', before + '%');
   f.style.setProperty('--to', hp + '%');
   f.innerHTML = `<div class="scene"><div class="speed"></div><div class="halftone"></div><div class="ring">
-    <header><b class="move">${ransom('Kena Balik!')}</b><div class="hpbar"><i></i></div></header>
+    <header><b class="move">${ransom(JURUS[who][0])}</b><div class="hpbar"><i></i></div></header>
     <div class="impact"></div><div class="side a">${heroSvg()}</div><div class="side b">${bossSvg({ who, tier }, false)}</div>
-    <span class="hitword">${ransom('Buk!')}</span><span class="hitnum">-${lost}</span>
+    <span class="hitword">${ransom(JURUS[who][1])}</span><span class="hitnum">-${lost}</span>
     <strong class="ko-text">HP habis!</strong></div><div class="flash"></div></div>`;
   document.body.append(f);
   fightTimer = setTimeout(() => f.remove(), 3780);
@@ -1712,7 +1710,10 @@ function struck(sin, before, hp, msg) {
   beep(220, 165);
 }
 
-const BOSSES = ['Raja Rebahan', 'Si Begadang', 'Tuan Nanti Aja', 'Monster Scroll', 'Si Gengsi', 'Si Ngegas', 'Tikus Cuan', 'Perut Karung'];
+const BOSSES = ['Kasur Posesif', 'Mata Panda', 'Janji Besok', 'Layar Laper', 'Si Paling Jago', 'Sumbu Pendek', 'Tikus Berdasi', 'Perut Karet'];
+// Serangan balik dan kalimat tumbang tiap monster
+const JURUS = [['Dikelonin!', 'Bruk!'], ['Melek Mulu!', 'Dor!'], ['Ntar Dulu!', 'Tak!'], ['Kesedot!', 'Srot!'], ['Diremehin!', 'Plok!'], ['Meledak!', 'Duar!'], ['Dikibulin!', 'Plak!'], ['Ditelen!', 'Hap!']];
+const TUMBANG = ['Kasur dilipat!', 'Panda merem!', 'Besok dibatalin!', 'Layar mati!', 'Jago masuk kandang!', 'Bom melempem!', 'Dasi copot!', 'Perut kempes!'];
 const REPEAT = { daily: 'Setiap hari', weekday: 'Hari kerja', monthu: 'Senin dan Kamis', friday: 'Jumat', saturday: 'Sabtu', sunday: 'Minggu', once: 'Sekali aja' };
 
 const CROSS = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3l12 11M14 2L3 14"/></svg>';
@@ -2337,7 +2338,16 @@ function renderSurat() {
 }
 
 /* Jam monster di arena. Monster yang lagi jaga muter ke atas, colek buat denger rayuannya */
-const RAYUAN = ['Rebahan dulu 5 menit. Paling jadi 2 jam.', 'Satu game lagi. Masih sore kok.', 'Nanti aja. Nanti kan masih lama.', 'Scroll bentar doang. Katanya.', 'Ga usah minta bantuan. Gengsi dong.', 'Bales sekarang, pas lagi panas-panasnya!', 'Ambil jalan pintas aja, cuan duluan.', 'Tambah sepiring lagi. Kan lagi capek.'];
+const RAYUAN = [
+  ['Mau ke mana? Sini, masih anget.', 'Lima menit lagi. Gw janji. Gw bohong.', 'Dunia luar dingin. Gw enggak.'],
+  ['Satu match lagi. Yang tadi ga keitung.', 'Tidur itu buat orang yang ga punya sinyal.', 'Udah jam segini, nanggung.'],
+  ['Besok. Gw serius kali ini.', 'Ngapain sekarang kalau bisa nanti?', 'Gw otw. Dari minggu lalu.'],
+  ['Geser dikit lagi. Yang bawah lebih seru.', 'Liat tuh, hidup orang enak ya?', 'Sini jempol lu. Gw laper.'],
+  ['Minta tolong? Lu? Malu-maluin.', 'Belajar dari nol? Gw mah lahir udah jago.', 'Kukuruyuk. Artinya: gw paling bener.'],
+  ['DIA BILANG APA?! BALES!', 'Gw ga marah. INI GW LAGI SANTAI!', 'Tiga, dua, satu...'],
+  ['Ada jalan pintas nih. Jangan bilang siapa-siapa.', 'Kerja jujur? Lama, bos.', 'Ambil semua dulu, mikirnya belakangan.'],
+  ['Sepiring lagi. Perut gw melar kok.', 'Kenyang itu mitos.', 'Itu ga dimakan? Buat gw ya.']
+];
 const SEMANGAT = ['Meong. Satu quest aja dulu.', 'Gw udah siap. Lu?', 'Mulai jelek juga gapapa.', '5 menit doang, abis itu bebas.', 'Dikit-dikit, asal jalan.'];
 let omongTimer;
 function ngomong(node, teks) {
@@ -2365,7 +2375,7 @@ function renderDial(sin) {
     }
     if (b.dataset.key !== key) { b.innerHTML = bossSvg(f, false); b.dataset.key = key; }
     b.setAttribute('aria-label', BOSSES[f.who] + ', ' + s.sin + ', jaga ' + sinHours(i));
-    b.onclick = () => { b.classList.add('bangun'); ngomong(b, (i === sin ? '' : sinHours(i) + '. ') + '"' + RAYUAN[f.who] + '"'); };
+    b.onclick = () => { b.classList.add('bangun'); ngomong(b, (i === sin ? '' : sinHours(i) + '. ') + '"' + RAYUAN[f.who][Math.floor(Math.random() * RAYUAN[f.who].length)] + '"'); };
     const a = (i - sin) / 7 * Math.PI * 2 - Math.PI / 2;
     b.classList.toggle('now', i === sin);
     b.style.left = 50 + Math.cos(a) * 42 + '%';
@@ -2404,13 +2414,13 @@ function renderLanjut(h) {
 
 /* Alasan: yang beneran di luar kendali didukung, sisanya didebat. Pilihannya geser jam, versi 5 menit, atau lewatin */
 const DEBAT = {
-  'Lagi males': [0, 'Setuju. Kasur lu manggil tuh.', 'Males itu biasanya ilang pas udah mulai. Coba 5 menit.'],
-  Ketiduran: [0, 'Tidur lagi aja sekalian.', 'Udah kejadian, ya udah. Geser jamnya, lanjut.'],
-  Keasyikan: [3, 'Satu video lagi. Dikit lagi seru.', 'Taruh HP-nya bentar. Ntar balik lagi.'],
-  Capek: [7, 'Capek berarti waktunya ngemil.', 'Kalau capek beneran, versi kecil juga cukup.'],
-  'Ga sempet': [2, 'Besok kan masih ada.', 'Pilih jam lain hari ini, biar ga kelewat.'],
-  Kerja: [6, 'Kerja terus, badan urusan nanti.', 'Kerjaan penting. Kita cari jam lain.'],
-  'Lagi di luar': [2, 'Berarti libur dong hari ini.', 'Santai, geser aja ke pas lu balik.'],
+  'Lagi males': [0, 'Pinter. Sini, gw peluk sampai sore.', 'Males itu biasanya ilang pas udah mulai. Coba 5 menit.'],
+  Ketiduran: [0, 'Nanggung bangunnya. Balik sini.', 'Udah kejadian, ya udah. Geser jamnya, lanjut.'],
+  Keasyikan: [3, 'Baru juga pemanasan. Geser lagi.', 'Taruh HP-nya bentar. Ntar balik lagi.'],
+  Capek: [7, 'Capek? Obatnya makan. Banyak.', 'Kalau capek beneran, versi kecil juga cukup.'],
+  'Ga sempet': [2, 'Besok. Selalu ada besok.', 'Pilih jam lain hari ini, biar ga kelewat.'],
+  Kerja: [6, 'Bagus. Badan mah gampang, cuan dulu.', 'Kerjaan penting. Kita cari jam lain.'],
+  'Lagi di luar': [2, 'Di luar? Ya udah, anggap libur.', 'Santai, geser aja ke pas lu balik.'],
   Hujan: [null, '', 'Oke, itu beneran. Bisa nunggu reda.'],
   Sakit: [null, '', 'Istirahat dulu. Sehat lebih penting, quest-nya nunggu.'],
   'Di perjalanan': [null, '', 'Aman. Hati-hati di jalan ya.']
@@ -2437,7 +2447,7 @@ function bukaAlasan(h) {
     isi.replaceChildren(kepala('Alasannya?'), foto, chips);
   };
   const jawab = teks => {
-    const [who, rayu, bela] = DEBAT[teks] || [2, 'Alasan bagus. Lewatin aja.', 'Gw catet. Tapi masih bisa digeser atau dikecilin.'];
+    const [who, rayu, bela] = DEBAT[teks] || [2, 'Alasan cakep. Gw simpen buat besok.', 'Gw catet. Tapi masih bisa digeser atau dikecilin.'];
     const parts = [kepala('"' + teks + '"')];
     if (who !== null) {
       const m = el('div', 'debat'), pic = el('span');
@@ -2927,7 +2937,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v32';
+const VERSI = 'quest-v33';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
