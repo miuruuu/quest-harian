@@ -1,6 +1,6 @@
 // Ambil versi terbaru kalau online, pakai simpanan kalau offline
-const CACHE = 'quest-v33';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180-2d.png', 'icon-512-2d.png',
+const CACHE = 'quest-v34';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180-gecko.png', 'icon-512-gecko.png',
   'fonts/inter-tight-latin-wght-normal.woff2', 'fonts/jetbrains-mono-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 // Buang simpanan versi lama, punya app ini aja

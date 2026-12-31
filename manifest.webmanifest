@@ -7,7 +7,7 @@
  "theme_color": "#d90f2b",
  "icons": [
   {
-   "src": "icon-512-2d.png",
+   "src": "icon-512-gecko.png",
    "sizes": "512x512",
    "type": "image/png"
   }

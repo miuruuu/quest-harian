@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Quest">
 <meta name="theme-color" content="#d90f2b">
-<link rel="apple-touch-icon" href="icon-180-2d.png">
+<link rel="apple-touch-icon" href="icon-180-gecko.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-180-2d.png">
+<link rel="icon" href="icon-180-gecko.png">
 <title>Quest Harian</title>
 <style>
   @font-face { font-family:'Inter Tight'; src:url(fonts/inter-tight-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
@@ -423,7 +423,7 @@
       <h2 id="bossName"></h2>
       <div class="hp"><div class="rule"><i id="bossBar"></i></div><span class="pill mono" id="bossText"></span></div>
       <div class="dial" id="dial"><i class="muka"></i>
-        <button id="pusat" aria-label="Colek kucing"><span class="fighter" id="hero"></span><b id="hitung"></b></button>
+        <button id="pusat" aria-label="Colek gecko"><span class="fighter" id="hero"></span><b id="hitung"></b></button>
         <p id="omong" role="status" hidden></p>
       </div>
       <div class="hp me"><span class="pill mono" id="meText"></span><div class="rule"><i id="meBar"></i></div></div>
@@ -490,7 +490,7 @@
   </div>
 
   <div data-page="walk" class="card" hidden>
-    <div class="panggung" id="jalanKucing"></div>
+    <div class="panggung" id="jalanGecko"></div>
     <label for="stage">Tahap</label>
     <select id="stage"></select>
     <div class="phase" id="phase"></div>
@@ -636,7 +636,7 @@
   <div class="sesi">
     <div class="row"><button class="btn" id="sesiTutup" aria-label="Tutup sesi">✕</button><div class="tengah"><b id="sesiJudul"></b><span class="mono" id="sesiSisa"></span></div><button class="btn" id="sesiBunyi"></button></div>
     <div class="seg" id="sesiSeg"></div>
-    <div class="panggung" id="sesiKucing"></div>
+    <div class="panggung" id="sesiGecko"></div>
     <h2 id="sesiNama"></h2>
     <p class="mono" id="sesiSet"></p>
     <div class="clock" id="sesiJam"></div>
@@ -1403,18 +1403,28 @@ const word = (x, y, size, c, text, turn = 0) => `<text x="${x}" y="${y}" fill="$
 const knocked = (x, y, r = 14) => [[`${x - r},${y - r + 3} ${x + r - 2},${y - r} ${x + r},${y + r - 2} ${x - r + 3},${y + r}`, PAPER, '', 1],
   pen(`M${x - r + 5} ${y - r + 6}L${x + r - 5} ${y + r - 5}M${x + r - 5} ${y - r + 5}L${x - r + 6} ${y + r - 5}`, RED, 5)];
 
+// Bantuan gambar: sepasang kiri-kanan, deret gigi, dan segi banyak
+const duo = g => [...g(x => x), ...g(x => 160 - x)];
+const gigi = (x1, x2, y, h, n) => Array.from({ length: n }, (_, i) => { const w = (x2 - x1) / n, a = x1 + i * w; return [`${a.toFixed(1)},${y} ${(a + w).toFixed(1)},${y} ${(a + w * (i % 2 ? .4 : .6)).toFixed(1)},${(y + h * (i % 2 ? .8 : 1)).toFixed(1)}`, PAPER, '', 1]; });
+const segi = (cx, cy, r, n, geser = 0) => Array.from({ length: n }, (_, i) => { const a = (i + geser) / n * Math.PI * 2; return (cx + Math.cos(a) * r).toFixed(1) + ',' + (cy + Math.sin(a) * r).toFixed(1); }).join(' ');
+const HIJAU = '#7ddb1f';
 const HEAD = [
-  ["54,38 38,2 60,16 62,-16 77,8 90,-22 95,8 114,-8 104,38", "#d90f2b", "m-stripe"],
-  ["38,50 32,12 58,30 96,30 126,8 121,50 128,66 113,92 84,103 55,97 35,79 31,62", "#121110", ""],
-  ["42,42 39,25 53,35", "#ff4f9e", "m-dots", 1],
-  ["105,33 119,20 115,44", "#ff4f9e", "m-dots", 1],
-  ["43,50 74,62 69,80 49,77", "#efede6", "", 1],
-  ["116,50 86,62 91,80 110,76", "#ffdf00", "", 1],
-  ["58,62 68,65 65,78 57,76", "#121110", "", 1],
-  ["93,65 102,61 102,76 95,78", "#121110", "", 1],
-  ["74,81 86,81 80,87", "#ff4f9e", "", 1],
-  ["60,86 80,91 101,85 95,96 80,99 66,96", "#efede6", "", 1]
+  ['50,28 34,-6 58,10 58,-22 76,4 90,-28 97,4 120,-14 110,28', RED, 'm-stripe'],
+  ['80,16 104,18 116,28 134,22 148,38 145,58 138,64 146,80 130,96 102,106 58,106 30,96 14,80 22,64 15,58 12,38 26,22 44,28 56,18', HIJAU, ''],
+  // Bercak macan tutul
+  ...[[70, 27, 5], [90, 30, 6], [80, 42, 4], [27, 76, 4], [133, 77, 5], [120, 88, 3.5], [40, 87, 3.5], [22, 66, 3]].map(([x, y, r]) => [segi(x, y, r, 5, .3), K, '', 1]),
+  [segi(42, 48, 21, 9, .2), PAPER, ''], [segi(118, 48, 21, 9, .3), YEL, ''],
+  ['45,30 51,48 45,65 39,48', K, '', 1], ['115,30 121,48 115,65 109,48', K, '', 1],
+  [segi(37, 40, 3.4, 5), PAPER, '', 1], [segi(124, 40, 3.4, 5), PAPER, '', 1],
+  pen('M16 28L66 44M144 28L94 44', K, 8), pen('M22 24L34 34M28 22L38 31', PAPER, 2.5),
+  ['71,62 76,64 74,68', K, '', 1], ['89,62 84,64 86,68', K, '', 1],
+  ['28,74 56,80 80,81 104,80 132,74 122,91 100,98 60,98 38,91', K, ''], ...gigi(38, 122, 79, 8, 9),
+  ['94,92 112,89 121,102 116,118 108,110 102,120 98,106', PINK, ''],
+  pen('M143 62a7 7 0 1 1-8 9', K, 6), pen('M143 62a7 7 0 1 1-8 9', YEL, 3.5)
 ];
+// Ekor gembul belang, tempat gecko nyimpen cadangan makanan
+const EKOR = [['56,142 26,148 -2,134 -14,108 -8,82 4,60 16,48 20,68 18,90 26,108 56,116', HIJAU, ''],
+  ['-13,104 -9,86 19,90 20,96', K, '', 1], ['-1,134 12,141 28,116 21,105', K, '', 1], ['30,147 42,145 50,117 38,113', K, '', 1], ['4,60 16,48 19,62', K, '', 1]];
 const GUITAR = [
   ['20,136 48,129 42,106 67,118 92,110 78,132 84,156 58,146 34,162', YEL, 'm-dots'],
   ['69,121 144,85 147,94 74,132', K, ''], ['141,80 164,72 159,99 146,100', RED, 'm-stripe'],
@@ -1426,10 +1436,12 @@ const move = (list, deg, cx, cy, dx, dy) => list.map(([p, ...rest]) => {
   return [p.split(' ').map(q => { const [x, y] = q.split(',').map(Number); return [cx + dx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + dy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)].map(v => v.toFixed(1)).join(); }).join(' '), ...rest];
 });
 
-// Kucing gitaris: jambul, rompi jins, celana tartan, sepatu bot
+// Gecko gitaris: jambul, rompi jins, celana tartan, sepatu bot
+// Jari gecko: tiga bantalan bulat di ujung tangan
+const TAPAK = (x, y, bawah) => [-9, 0, 9].map((g, i) => [segi(x + g, y + (bawah ? 1 : -1) * (i === 1 ? 7 : 3), 6, 7), HIJAU, '']);
 const heroSvg = up => cutout([
   ...(up ? move(GUITAR, 24, 90, 118, -6, -128) : []),
-  ['50,134 18,128 4,98 12,68 24,72 19,96 30,113 54,118', K, ''], ['12,68 6,50 27,56 24,72', RED, 'm-stripe'],
+  ...EKOR,
   ['48,136 82,137 76,170 38,169', RED, 'm-plaid'], ['80,137 114,135 126,168 90,170', RED, 'm-plaid'],
   ['36,164 77,165 77,181 25,181 26,173', K, ''], ['89,165 126,163 139,173 139,181 89,181', K, ''],
   ['25,179 77,179 77,186 24,186', YEL, '', 1], ['89,179 139,179 140,186 89,186', YEL, '', 1],
@@ -1437,16 +1449,13 @@ const heroSvg = up => cutout([
   ['50,96 71,94 68,143 40,141', BLUE, 'm-dots'], ['91,94 111,93 121,139 93,142', BLUE, 'm-dots'],
   ['101,112 114,110 116,122 103,124', YEL, '', 1], pen('M104 120L112 113', K, 2.5),
   ...(up
-    ? [['54,106 16,86 14,34 29,33 33,74 62,94', K, ''], ['104,104 146,84 148,32 133,32 129,74 100,92', K, '']]
+    ? [['54,112 6,92 -4,34 12,33 22,78 62,98', HIJAU, ''], ['104,110 154,92 164,32 148,32 138,78 100,98', HIJAU, ''], ...TAPAK(3, 32, 0), ...TAPAK(156, 31, 0)]
     : [...GUITAR, pen('M58 134L150 88M56 130L148 84', PAPER, 1.2),
-       ['50,99 32,118 46,140 61,133 51,119 63,108', K, ''], ['107,97 121,101 129,88 145,86 148,101 122,118 107,114', K, ''],
-       pen('M132 91v8M138 89v9M50 132l7 5M54 128l7 5', PAPER, 2)]),
-  ...HEAD,
-  ['56,93 82,103 109,90 109,99 82,112 55,102', RED, ''],
-  ['60,97 64,110 70,101', PAPER, '', 1], ['77,103 82,117 88,103', PAPER, '', 1], ['95,99 101,109 104,95', PAPER, '', 1],
-  pen('M64 90L69 95L74 90L80 96L86 91L92 95L97 88', K, 2),
-  pen('M33 80L10 75M34 87L12 91M126 78L150 71M122 85L147 88', K, 2.5),
-  pen('M121 26a7 7 0 1 1-8 9', YEL, 3.5), pen('M46 40l10 5M44 45l10 5', PAPER, 2)
+       ['50,101 28,118 42,142 60,136 50,120 63,110', HIJAU, ''], ['107,102 121,105 131,90 147,88 150,103 124,121 107,117', HIJAU, ''], ...TAPAK(56, 138, 1), ...TAPAK(142, 90, 0),
+       ]),
+  ['50,103 80,111 110,103 113,114 82,126 48,115', RED, 'm-stripe'],
+  ['58,112 63,125 68,114', YEL, '', 1], ['77,117 82,131 88,117', YEL, '', 1], ['96,115 102,126 106,111', YEL, '', 1],
+  ...HEAD
 ]);
 
 /* Pose latihan. t = 0 posisi awal, 1 posisi paling dalam. Digambar ulang tiap langkah kayak animasi kertas */
@@ -1456,21 +1465,21 @@ const GERAK = {
 function pose(jenis, t) {
   const f = (...v) => v.map(n => n.toFixed(1)).join();
   // Lengan atau kaki dari titik a ke b, setebal w
-  const ruas = (a, b, w, c = K, motif = '') => {
+  const ruas = (a, b, w, c = HIJAU, motif = '') => {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / d * w / 2, y = (b[0] - a[0]) / d * w / 2;
     return [[f(a[0] + x, a[1] + y), f(b[0] + x, b[1] + y), f(b[0] - x, b[1] - y), f(a[0] - x, a[1] - y)].join(' '), c, motif];
   };
   const kotak = (x, y, w, h, c, motif = '', detail) => [[f(x, y), f(x + w, y), f(x + w, y + h), f(x, y + h)].join(' '), c, motif, detail];
   const kiriKanan = g => [g(x => x), g(x => 160 - x)].flat();
   const grup = (dy, isi, dx = 0) => `<g transform="translate(${dx} ${dy.toFixed(1)})">${lapis(isi)}</g>`;
-  const kepala = (dy, dx = 0) => grup(dy, [...HEAD, pen('M121 26a7 7 0 1 1-8 9', YEL, 3.5), pen('M46 40l10 5M44 45l10 5', PAPER, 2)], dx);
+  const kepala = (dy, dx = 0) => grup(dy, HEAD, dx), ekor = (dy, x = 0) => grup(dy, EKOR, x);
   const badan = dy => grup(dy, [['60,92 100,92 102,140 58,140', PAPER, 'm-stripe'], ['46,96 70,92 68,143 42,141', BLUE, 'm-dots'], ['114,96 90,92 92,143 118,141', BLUE, 'm-dots']]);
   const sepatu = (x, y) => [kotak(x - 23, y, 46, 16, K), kotak(x - 24, y + 14, 48, 7, YEL, '', 1)];
   const ransel = y => [kotak(50, y, 60, 44, RED, 'm-plaid'), kotak(60, y + 18, 40, 20, YEL, 'm-dots'), kotak(70, y - 7, 20, 9, K)];
   let isi;
   if (jenis === 'push' || jenis === 'kursi') {
     const lantai = jenis === 'kursi' ? 154 : 176, d = (jenis === 'kursi' ? -8 : 12) + t * 42, bahu = 100 + d, siku = bahu + (lantai - bahu) * .5;
-    isi = lapis([[[f(50, bahu - 16), f(110, bahu - 16), f(124, bahu + 14), f(36, bahu + 14)].join(' '), BLUE, 'm-dots']])
+    isi = `<g transform="translate(150 ${(d - 58).toFixed(1)}) scale(-.75 .75)">${lapis(EKOR)}</g>` + lapis([[[f(50, bahu - 16), f(110, bahu - 16), f(124, bahu + 14), f(36, bahu + 14)].join(' '), BLUE, 'm-dots']])
       + (jenis === 'kursi' ? lapis(kiriKanan(m => [kotak(m(14) - 20, 164, 40, 8, YEL), kotak(m(14) - 15, 171, 8, 16, K), kotak(m(14) + 7, 171, 8, 16, K)])) : '')
       + lapis(kiriKanan(m => [ruas([m(44), bahu], [m(20 - t * 20), siku], 19), ruas([m(20 - t * 20), siku], [m(16), lantai], 17), kotak(m(16) - 14, lantai - 4, 28, 13, RED, 'm-stripe')]))
       + kepala(d);
@@ -1480,7 +1489,7 @@ function pose(jenis, t) {
     const kaki = (m, naik) => { const lutut = [m(56 - (jalan ? 0 : t * 24)), jalan ? 152 - naik * 14 : 151 + t * 2], y = 166 - naik * 20;
       return [ruas([m(62), 134 + dy], lutut, 25, RED, 'm-plaid'), ruas(lutut, [m(jalan ? 56 : 48), y + 2], 22, RED, 'm-plaid'), ...sepatu(m(jalan ? 54 : 44), y)]; };
     const ayun = jalan ? (t - .5) * 36 : 0;
-    isi = lapis([...kaki(x => x, jalan ? Math.max(0, 1 - t * 2) : 0), ...kaki(x => 160 - x, jalan ? Math.max(0, t * 2 - 1) : 0)]) + badan(dy)
+    isi = ekor(dy, jalan ? (t - .5) * 8 : 0) + lapis([...kaki(x => x, jalan ? Math.max(0, 1 - t * 2) : 0), ...kaki(x => 160 - x, jalan ? Math.max(0, t * 2 - 1) : 0)]) + badan(dy)
       + lapis(jalan
         ? [ruas([46, 104 + dy], [24, 124 + ayun * .4], 18), ruas([24, 124 + ayun * .4], [34, 108 + ayun], 17), ruas([114, 104 + dy], [136, 124 - ayun * .4], 18), ruas([136, 124 - ayun * .4], [126, 108 - ayun], 17)]
         : kiriKanan(m => [ruas([m(48), 106 + dy], [m(14), 116 + dy - t * 10], 18), kotak(m(8) - 11, 106 + dy - t * 10, 22, 20, RED, 'm-stripe')]))
@@ -1491,7 +1500,7 @@ function pose(jenis, t) {
       + lapis([...kiriKanan(m => [ruas([m(50), 124], [m(46), 168], 32, RED, 'm-plaid'), ...sepatu(m(44), 165)])]);
   } else if (jenis === 'tarik') {
     const y = 138 - t * 34;
-    isi = lapis(kiriKanan(m => [ruas([m(60), 146], [m(52), 168], 25, RED, 'm-plaid'), ...sepatu(m(48), 166)])) + badan(10) + kepala(8)
+    isi = ekor(8) + lapis(kiriKanan(m => [ruas([m(60), 146], [m(52), 168], 25, RED, 'm-plaid'), ...sepatu(m(48), 166)])) + badan(10) + kepala(8)
       + lapis([...ransel(y), ...kiriKanan(m => [ruas([m(46), 116], [m(26 - t * 20), 132 - t * 16], 18), ruas([m(26 - t * 20), 132 - t * 16], [m(54), y + 6], 16), kotak(m(56) - 9, y - 2, 18, 15, RED, 'm-stripe')])]);
   } else if (jenis === 'tekan') {
     // Diliat dari atas: badan di lantai, ransel didorong menjauh dari dada
@@ -1503,10 +1512,6 @@ function pose(jenis, t) {
 }
 
 const INK = ['#d90f2b', '#5a2bd6', '#f05a00', '#00897a', '#c4127a', '#23852b', '#1b36e0', '#93400f'];
-// Bantuan gambar: sepasang kiri-kanan, deret gigi, dan segi banyak
-const duo = g => [...g(x => x), ...g(x => 160 - x)];
-const gigi = (x1, x2, y, h, n) => Array.from({ length: n }, (_, i) => { const w = (x2 - x1) / n, a = x1 + i * w; return [`${a.toFixed(1)},${y} ${(a + w).toFixed(1)},${y} ${(a + w * (i % 2 ? .4 : .6)).toFixed(1)},${(y + h * (i % 2 ? .8 : 1)).toFixed(1)}`, PAPER, '', 1]; });
-const segi = (cx, cy, r, n, geser = 0) => Array.from({ length: n }, (_, i) => { const a = (i + geser) / n * Math.PI * 2; return (cx + Math.cos(a) * r).toFixed(1) + ',' + (cy + Math.sin(a) * r).toFixed(1); }).join(' ');
 const mataTajam = (down, y, w, warna = PAPER) => down ? [...knocked(58, y, 14), ...knocked(102, y, 14)] : duo(m => [
   [`${m(38)},${y - 13} ${m(75)},${y + 1} ${m(72)},${y + 13} ${m(46)},${y + 11}`, warna, ''], [`${m(57)},${y - 1} ${m(68)},${y + 2} ${m(66)},${y + 11} ${m(58)},${y + 10}`, K, '', 1], pen(`M${m(34)} ${y - 17}L${m(77)} ${y - 1}`, K, w)]);
 const ART = [
@@ -1655,7 +1660,7 @@ function ransom(text) {
 }
 
 // Adegan serang: muncul tiap quest beres, tidak menahan ketukan
-const MOVES = [['claw', 'Cakar Kilat!', 'Srek!'], ['spin', 'Gasing Ekor!', 'Buk!'], ['drop', 'Hantam Gitar!', 'Brak!']];
+const MOVES = [['claw', 'Jilat Maut!', 'Plak!'], ['spin', 'Sabet Ekor!', 'Buk!'], ['drop', 'Hantam Gitar!', 'Brak!']];
 let fightTimer, lastMove = -1;
 function fight(foe, dead, force) {
   $('fight')?.remove();
@@ -2348,7 +2353,7 @@ const RAYUAN = [
   ['Ada jalan pintas nih. Jangan bilang siapa-siapa.', 'Kerja jujur? Lama, bos.', 'Ambil semua dulu, mikirnya belakangan.'],
   ['Sepiring lagi. Perut gw melar kok.', 'Kenyang itu mitos.', 'Itu ga dimakan? Buat gw ya.']
 ];
-const SEMANGAT = ['Meong. Satu quest aja dulu.', 'Gw udah siap. Lu?', 'Mulai jelek juga gapapa.', '5 menit doang, abis itu bebas.', 'Dikit-dikit, asal jalan.'];
+const SEMANGAT = ['Tokek mah bunyi doang. Gw gerak.', 'Nempel terus, jangan lepas.', 'Ekor putus aja bisa tumbuh lagi. Gas ulang.', 'Satu quest dulu. Baru jemuran.', 'Gw manjat tembok. Lu cukup berdiri.', 'Pelan gapapa. Asal ga lepas dari tembok.'];
 let omongTimer;
 function ngomong(node, teks) {
   replay(node, 'colek');
@@ -2699,7 +2704,7 @@ $('del').onclick = () => {
   save(); render();
 };
 
-/* Sesi latihan: 3 putaran, kucingnya ikut gerak sesuai hitungan. 3 detik per repetisi */
+/* Sesi latihan: 3 putaran, geckonya ikut gerak sesuai hitungan. 3 detik per repetisi */
 let sesi = null;
 const REPDETIK = 3;
 function bukaSesi(h) {
@@ -2731,7 +2736,7 @@ function gambarSesi() {
   // Turun, tahan sebentar, naik. Dibulatin ke 5 gambar biar patah-patah kayak animasi kertas
   const f = (e % REPDETIK) / REPDETIK, t = Math.round((f < .4 ? f / .4 : f < .55 ? 1 : f < .95 ? 1 - (f - .55) / .4 : 0) * 5) / 5;
   const kunci = (l.set ? GERAK[l.nama] + t : 'diam');
-  if (sesi.kunci !== kunci) { $('sesiKucing').innerHTML = l.set ? pose(GERAK[l.nama], t) : heroSvg(); sesi.kunci = kunci; }
+  if (sesi.kunci !== kunci) { $('sesiGecko').innerHTML = l.set ? pose(GERAK[l.nama], t) : heroSvg(); sesi.kunci = kunci; }
   $('sesiNama').textContent = l.nama;
   $('sesiSet').textContent = l.set ? 'Putaran ' + l.set + ' dari 3 · hitungan ' + rep + ' dari ' + l.n : berikut ? 'Habis ini ' + berikut.n + ' ' + berikut.nama : '';
   $('sesiJam').textContent = mmss(Math.ceil(l.detik - e));
@@ -2776,13 +2781,13 @@ $('sesiTutup').onclick = () => {
   tutupSesi();
 };
 $('sesi').oncancel = e => { e.preventDefault(); $('sesiTutup').click(); };
-// Kucing di tab Jalan ikut melangkah selama timernya jalan
-let kucingJalan = '';
+// Gecko di tab Jalan ikut melangkah selama timernya jalan
+let geckoJalan = '';
 setInterval(() => {
   if (sesi) return sesi.from && gambarSesi();
   if (tabKini !== 'walk') return;
   const e = elapsed(), n = Math.floor(e / .22) % 4, t = state.timer?.from ? [0, .5, 1, .5][n] : .5;
-  if (kucingJalan !== String(t)) { $('jalanKucing').innerHTML = pose('jalan', t); kucingJalan = String(t); }
+  if (geckoJalan !== String(t)) { $('jalanGecko').innerHTML = pose('jalan', t); geckoJalan = String(t); }
 }, 120);
 
 /* Timer jalan */
@@ -2937,7 +2942,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v33';
+const VERSI = 'quest-v34';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
