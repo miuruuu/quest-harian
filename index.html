@@ -120,7 +120,14 @@
   .opsi { display:block; width:100%; min-height:56px; margin-top:8px; padding:8px 14px; border:2.5px solid var(--ink); border-radius:var(--rough); text-align:left; font-weight:800; }
   .opsi small { display:block; font-weight:500; color:var(--dim); font-size:13px; }
   .opsi.utama { background:var(--yellow); } .opsi.utama small { color:var(--ink); }
-  #alasan { max-height:calc(100dvh - 40px); overflow-y:auto; }
+  #ilmu, #alasan { max-height:calc(100dvh - 40px); overflow-y:auto; }
+  #ilmu p { line-height:1.55; } #ilmu h2 { margin-top:10px; font-size:26px; line-height:1.15; text-wrap:balance; }
+  #ilmu h3 { margin:22px 0 0; font-size:16px; font-weight:800; }
+  #ilmu .tag { margin:0; }
+  #ilmu .coba { margin:16px 0 0; padding:12px 14px; background:var(--yellow); font-weight:600; clip-path:var(--scrap); }
+  #ilmu .opsi:disabled { color:var(--ink); opacity:1; } #ilmu .opsi.betul { background:var(--yellow); } #ilmu .opsi.salah { background:var(--red); color:#fff; }
+  #ilmu .btn { min-height:48px; } #ilmu .solid { width:100%; margin-top:16px; }
+  .catatan li { padding:12px 0; border-bottom:2px dashed #12111066; } .catatan b, .catatan small { display:block; } .catatan p { margin:4px 0 0; }
   #sesi { width:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; clip-path:none; background:var(--grain),var(--yellow); }
   #sesi::before { content:''; position:absolute; inset:0; background:var(--red); -webkit-mask:var(--dots) 100% 100%/100% auto no-repeat; mask:var(--dots) 100% 100%/100% auto no-repeat; opacity:.8; }
   .sesi { position:relative; display:flex; flex-direction:column; align-items:center; max-width:440px; min-height:100%; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); }
@@ -544,6 +551,11 @@
       <summary><span><span class="dim"><span id="badgeInfo"></span></span><b>Pencapaian</b></span></summary>
       <ul id="badges"></ul>
     </details>
+    <details class="card advice" id="catatan">
+      <summary><span><span class="dim" id="catatanInfo"></span><b>Catatan belajar</b></span></summary>
+      <ul class="catatan" id="catatanList"></ul>
+      <button class="btn" id="kerjaLagi"></button>
+    </details>
     <details class="card advice" id="surat">
       <summary><span><span class="dim" id="suratInfo"></span><b>Surat buat Desember 2027</b></span></summary>
       <div id="suratForm"></div>
@@ -631,6 +643,7 @@
     <button class="link" id="del" type="button" style="margin-top:8px">Hapus</button>
   </form>
 </dialog>
+<dialog id="ilmu" aria-labelledby="ilmuJudul"><div id="ilmuIsi"></div></dialog>
 <dialog id="alasan" aria-labelledby="alasanJudul"><div id="alasanIsi"></div></dialog>
 <dialog id="sesi" aria-labelledby="sesiNama">
   <div class="sesi">
@@ -687,7 +700,7 @@ const nowMins = () => { const d = new Date(); return late(d.getHours() * 60 + d.
 // Tujuh dosa, urut dari 03.00 sampai 03.00 lagi. foes = nomor gambar yang gantian muncul tiap level.
 const SINS = [
   { sin: 'Malas', from: 180, foes: [0, 2], act: 'Kabur dari kasur. Minum, kena matahari, gerak.', why: 'Otak butuh sampai 30 menit buat melek. Kurang tidur? Bisa lebih lama.' },
-  { sin: 'Sombong', from: 420, foes: [4], act: 'Kirim lamarannya. Belajar dari nol juga ga malu-maluin.', why: 'Soal jamnya belum ada riset yang gw temuin. Dia mangkal di sini karena ini jam lu ngelamar dan belajar.' },
+  { sin: 'Sombong', from: 420, foes: [4], act: 'Buka pelajaran hari ini. Belajar dari nol ga malu-maluin.', why: 'Soal jamnya belum ada riset yang gw temuin. Dia mangkal di sini karena ini jam lu belajar.' },
   { sin: 'Marah', from: 660, foes: [5], act: 'Makan dulu, baru bales chat-nya.', why: 'Riset 21 hari nemuin orang laper lebih gampang ngamuk. Makanya dia muncul deket makan siang.' },
   { sin: 'Iri', from: 780, foes: [3], act: 'Bikin sesuatu. Jangan cuma nontonin hidup orang.', why: 'Kebanyakan scroll bisa mancing iri, walau efeknya beda tiap orang. Dia nongkrong di jam lu buka sosmed.' },
   { sin: 'Serakah', from: 900, foes: [6], act: 'Kelarin satu aja, sampai tuntas. Ga pakai jalan tikus.', why: 'Ada riset yang bilang orang lebih gampang curang siang-sore daripada pagi. Masih diperdebatkan sih.' },
@@ -878,6 +891,13 @@ function upgrade(s) {
     s.salatDay = '';
     s.v15 = true;
   }
+  // Versi 16: cari kerja diistirahatin (riwayatnya tetap), diganti belajar satu hal baru tiap hari
+  if (!s.v16) {
+    const kerja = s.habits.find(h => /lamar/i.test(h.name) && h.repeat === 'weekday');
+    if (kerja) { kerja.semula = kerja.repeat; kerja.repeat = 'off'; }
+    s.habits.push({ id: s.next++, lahir: dayKey(), name: 'Belajar 1 hal baru', time: kerja?.time || '08:00', repeat: 'daily', cat: 'future', tier: 'penting', belajar: true });
+    s.v16 = true;
+  }
   s.rewards ||= [{ id: 1, name: 'Nonton 1 episode bonus', cost: 10 }, { id: 2, name: 'Jajan favorit', cost: 30 }];
   s.goals ||= [
     { id: 'job', name: 'Kerja atau penghasilan', action: 'Lamar 2–3 per hari kerja', target: 'Interview pertama di Februari' },
@@ -1042,6 +1062,7 @@ function chestPlan() {
 function visible(offset = 0) {
   const k = dayKey(offset), day = dayDate(offset).getDay();
   return state.habits.filter(h => {
+    if (h.repeat === 'off') return false;
     if (h.repeat === 'weekday') return day > 0 && day < 6;
     if (h.repeat === 'monthu') return day === 1 || day === 4;
     if (h.repeat === 'friday') return day === 5;
@@ -1226,7 +1247,7 @@ function icsFile() {
   const daftar = state.habits.flatMap(h => h.salat === 'Dzuhur'
     ? [{ ...h, repeat: 'bukanJumat' }, { ...h, id: h.id + '-jumat', name: 'Salat Jumat', repeat: 'friday' }] : [h]);
   for (const h of daftar) {
-    if (!h.time || h.repeat === 'once') continue;
+    if (!h.time || h.repeat === 'once' || h.repeat === 'off') continue;
     // Mulai di hari yang cocok; jam 00.00-02.59 jatuhnya di tanggal berikutnya
     const shift = clock(h.time) >= 1440 ? 1 : 0, on = { bukanJumat: [0, 1, 2, 3, 4, 6], weekday: [1, 2, 3, 4, 5], monthu: [1, 4], friday: [5], saturday: [6], sunday: [0] }[h.repeat];
     let ahead = 0;
@@ -1748,7 +1769,7 @@ let whyOpen = 0;
 // Satu quest yang udah dijawab dan lagi kebuka rinciannya, dan bagian hari yang dibuka atau ditutup sendiri
 let bukaId = 0, bagian = {};
 const PARTS = [['Pagi', 0, 660], ['Siang', 660, 900], ['Sore', 900, 1080], ['Malam', 1080, 1620], ['Kapan aja', 1620, 1e5]];
-const punyaRincian = h => h.wajib || h.walk || h.strength;
+const punyaRincian = h => h.wajib || h.walk || h.strength || h.belajar;
 const skipped = id => !!state.log[dayKey()]?.skip?.includes(id);
 function setSkip(id) {
   const t = today(), on = skipped(id), h = state.habits.find(h => h.id === id), before = hpOf(dayKey());
@@ -1845,7 +1866,14 @@ function renderList() {
     if (tierOf(h) === 'penting' && !ok && !missed) title.prepend(el('span', 'tag', 'Penting'));
     if (h.dada) title.append(el('span', 'porsi', '3 putaran: ' + chestPlan().map(m => m.join(' ')).join(', ')));
     if (h.strength) title.append(el('span', 'porsi', '3 putaran: ' + strengthPlan().moves.map(m => m.join(' ')).join(', ')));
+    if (h.belajar) title.append(el('span', 'porsi', (ok ? 'Dipelajarin: ' : 'Hari ini: ') + judulIlmu()));
     if (h.walk) title.append(el('span', 'porsi', gapDays(dayKey(), RACE) === 0 ? 'Hari ini JAKIM 10K. Mulai pelan, selingin jalan.' : 'Hari ini: ' + STAGES[todayStage()].toLowerCase()));
+    if (h.belajar && !missed && (!ok || !ringkas)) {
+      const box = el('div', 'acts'), go = el('button', 'link', ok ? 'Lihat lagi dan ubah catatan' : 'Buka pelajaran');
+      go.onclick = () => bukaIlmu(h);
+      box.append(go);
+      mid.append(box);
+    }
     if ((h.walk || h.strength || h.dada) && !ok && !missed) {
       const box = el('div', 'acts');
       if (h.walk) {
@@ -1948,7 +1976,7 @@ function renderList() {
   }));
 
   $('progress').textContent = items.filter(h => done.includes(h.id)).length + '/' + items.length + ' · salat ' + items.filter(h => h.wajib && done.includes(h.id)).length + '/5';
-  $('note').textContent = now.getDay() % 6 === 0 ? 'Akhir pekan, quest cari kerja dan portofolio libur.' : hariJumat() ? 'Hari Jumat: Dzuhur diganti Salat Jumat, makan siang mundur sedikit.' : 'Ketuk nama quest buat ubah. Yang udah dijawab, ketuk buat lihat rinciannya.';
+  $('note').textContent = now.getDay() % 6 === 0 ? 'Akhir pekan, quest portofolio libur. Belajar tetap jalan.' : hariJumat() ? 'Hari Jumat: Dzuhur diganti Salat Jumat, makan siang mundur sedikit.' : 'Ketuk nama quest buat ubah. Yang udah dijawab, ketuk buat lihat rinciannya.';
 
   $('pillars').replaceChildren(...Object.keys(CATS).filter(c => c !== 'ibadah').map(c => {
     const d = el('div', state.habits.some(h => h.cat === c && done.includes(h.id)) ? 'got ' + c : c);
@@ -1966,7 +1994,7 @@ function line(left, right, cls) {
 
 // Satu saran per hari, muter terus
 const TIPS = [
-  ['Mulai dari yang paling kecil', 'Lagi males? Kerjain 2 menit pertamanya aja. Pakai sepatu, buka CV, atau ambil air wudu. Biasanya lanjut sendiri.'],
+  ['Mulai dari yang paling kecil', 'Lagi males? Kerjain 2 menit pertamanya aja. Pakai sepatu, buka pelajaran, atau ambil air wudu. Biasanya lanjut sendiri.'],
   ['Konsisten dulu, sempurna belakangan', 'Jalan 30 menit yang rutin lebih berharga daripada program berat yang cuma tahan seminggu.'],
   ['Bolong sehari itu wajar', 'Yang penting besoknya balik lagi. Jangan sampai satu hari kelewat jadi satu minggu.'],
   ['Jaga jam bangun', 'Bangun di jam yang sama tiap hari, termasuk akhir pekan, bikin tidur lebih gampang teratur.'],
@@ -1980,7 +2008,7 @@ const TIPS = [
   ['Satu lamaran yang rapi', 'Sesuaikan CV sama lowongannya. Cocokin kata kunci di iklan sama pengalaman lu.'],
   ['Catat lamaran', 'Tulis lowongan, tanggal kirim, dan statusnya. Jadi tau kapan harus follow up.'],
   ['Tunjukin hasil', 'Satu contoh karya kecil yang bisa dibuka orang lebih kuat daripada daftar skill.'],
-  ['Satu hal dulu', 'Pas cari kerja atau belajar, tutup tab dan notifikasi lain 25 menit, baru istirahat.'],
+  ['Satu hal dulu', 'Pas belajar, tutup tab dan notifikasi lain 25 menit, baru istirahat.'],
   ['Boleh jelek di awal', 'Ga semua hobi harus jago atau menghasilkan. Nikmatin aja prosesnya.'],
   ['Yang bisa dikontrol', 'Balasan lamaran bukan di tangan lu. Jumlah dan kualitas yang lu kirim, iya.'],
   ['Kabarin satu teman', 'Chat atau ketemu satu orang hari ini. Ga perlu ada urusan.'],
@@ -1988,7 +2016,7 @@ const TIPS = [
   ['Makan yang berwarna', 'Tambah satu porsi sayur atau buah di makan siang. Ga perlu ubah semua menu sekaligus.'],
   ['Sunscreen tetap jalan', 'Langit mendung pun UV masih tembus. Pakai lagi kalau lama di luar atau banyak keringat.'],
   ['Kebiasaan butuh sekitar 2 bulan', 'Di satu studi rata-ratanya 66 hari, tapi tiap orang beda jauh. Minggu ketiga masih berat itu normal.'],
-  ['Kalau X, gw Y', 'Tentuin pemicunya duluan. Contoh: kalau selesai makan siang, gw langsung buka CV.'],
+  ['Kalau X, gw Y', 'Tentuin pemicunya duluan. Contoh: kalau selesai makan siang, gw langsung buka pelajaran hari ini.'],
   ['Gabungin sama yang lu suka', 'Simpan podcast atau playlist favorit khusus buat pas jalan. Jalannya jadi ditungguin.'],
   ['Satu-satu', 'Makan tanpa scroll, kerja tanpa video. Coba satu kegiatan aja hari ini.'],
   ['Buka HP pakai tujuan', 'Tau dulu mau cari apa sebelum buka app. Langsung cari, jangan lewat beranda.'],
@@ -2272,7 +2300,7 @@ function renderTantang() {
   let beres = 0;
   const jenis = belum ? ['minggu'] : Object.keys(TANTANG);
   for (const id of jenis) {
-    const [judul, kapan, ide] = TANTANG[id], p = id === 'minggu' ? senin : k.slice(0, 7);
+    const [judul, kapan, semua] = TANTANG[id], ide = semua.filter(x => !kerjaOff() || !/lamar|CV|interview|kerja di tempat/i.test(x)), p = id === 'minggu' ? senin : k.slice(0, 7);
     const day = Object.keys(state.log).find(d => d <= k && (id === 'minggu' ? d >= p : d.startsWith(p)) && state.log[d].coba?.[id]);
     const mulai = Math.floor(Date.parse(id === 'minggu' ? p : p + '-01') / 6048e5) % ide.length;
     const pilih = state.tantang?.[id]?.p === p ? state.tantang[id].t : ide[mulai];
@@ -2414,6 +2442,7 @@ function renderDial(sin) {
 }
 function mulaiQuest(h, at) {
   if (h.strength || h.dada) return bukaSesi(h);
+  if (h.belajar) return bukaIlmu(h);
   if (h.walk) { show('walk'); render(); return scrollTo(0, 0); }
   toggle(h.id, at);
 }
@@ -2426,7 +2455,7 @@ function renderLanjut(h) {
   ic.innerHTML = icon(h.cat);
   teks.append(el('small', '', (h.time ? hhmm(jamOf(h)) : 'Kapan aja') + (!h.time || jamOf(h) > nowMins() ? h.time ? ' · Berikutnya' : '' : nowMins() - jamOf(h) > 60 ? ' · Telat, tapi masih bisa' : ' · Sekarang')), el('b', '', namaOf(h)));
   baris.append(ic, teks);
-  const mulai = el('button', 'btn solid', h.strength || h.dada ? 'Mulai latihan' : h.walk ? 'Buka timer' : 'Udah beres');
+  const mulai = el('button', 'btn solid', h.strength || h.dada ? 'Mulai latihan' : h.walk ? 'Buka timer' : h.belajar ? 'Buka pelajaran' : 'Udah beres');
   mulai.onclick = () => { const r = mulai.getBoundingClientRect(); mulaiQuest(h, { x: r.x + r.width / 2, y: r.y }); };
   duo.append(mulai);
   // Salat wajib ga ditawarin alasan atau digeser
@@ -2514,11 +2543,184 @@ function geserQuest(h, m) {
   save(); render(); toast('Digeser ke ' + hhmm(m));
 }
 
+/* Belajar satu hal baru tiap hari. Isi: bidang, judul, penjelasan, latihan, soal, [jawaban benar, dua pengecoh], kata kunci.
+   Nomor urutnya dicatat di log, jadi tambah materi cuma boleh di paling bawah */
+const ILMU = [
+  ["Cara belajar", "Nginget lebih nempel daripada baca ulang", "Baca ulang bikin materi kerasa akrab, tapi akrab belum tentu inget. Maksa otak manggil lagi isinya tanpa nyontek bikin ingatan lebih tahan lama. Namanya retrieval practice.", "Tutup layar ini, terus sebutin isinya pakai kata lu sendiri.", "Cara paling ampuh biar inget lama?", ["Nutup buku terus nyoba nginget", "Baca ulang tiga kali", "Warnain pakai stabilo"], "retrieval practice belajar"],
+  ["AI", "Cara nyuruh AI biar hasilnya ga ngasal", "AI ga tau situasi lu. Kasih empat hal: konteksnya, tugasnya, batasannya, dan contoh hasil yang lu mau. Kalau hasilnya meleset, koreksi bagian yang salah, jangan ngulang dari nol.", "Ambil satu perintah lama ke AI, tulis ulang pakai empat hal itu.", "Apa yang paling bantu hasil AI jadi pas?", ["Konteks, batasan, dan contoh", "Huruf kapital semua", "Perintah sependek mungkin"], "cara menulis prompt AI yang baik"],
+  ["Reptil", "Kenapa leopard gecko bisa kedip", "Kebanyakan gecko ga punya kelopak mata, jadi matanya dijilat biar bersih. Leopard gecko beda: dia punya kelopak yang bisa gerak. Dia juga ga punya bantalan lengket di jari, jadi ga bisa manjat kaca.", "Cari video leopard gecko kedip, bandingin sama tokek rumah.", "Apa yang bikin leopard gecko beda dari banyak gecko lain?", ["Punya kelopak mata", "Ga punya ekor", "Bisa manjat kaca"], "leopard gecko eyelids"],
+  ["Ngomong", "Mulai dari kesimpulan", "Orang sibuk pengen tau intinya dulu. Sebut kesimpulan di kalimat pertama, baru alasannya, baru detailnya. Kalau waktunya abis di tengah, pesannya tetap nyampe.", "Ambil satu chat panjang lu, pindahin intinya ke kalimat pertama.", "Apa yang ditaruh paling depan?", ["Kesimpulan", "Latar belakang", "Permintaan maaf"], "bottom line up front komunikasi"],
+  ["Sains", "Kenapa langit biru", "Cahaya matahari isinya campuran warna. Molekul udara nyebarin cahaya gelombang pendek kayak biru jauh lebih kuat daripada merah. Pas sunset cahayanya lewat udara lebih tebal, birunya udah kesebar duluan, sisanya merah-oranye.", "Liat langit deket horizon sama tepat di atas kepala. Bandingin birunya.", "Kenapa langit siang keliatan biru?", ["Udara nyebarin cahaya biru lebih kuat", "Mantulin warna laut", "Ozon warnanya biru"], "kenapa langit biru rayleigh"],
+  ["Komputer", "XLOOKUP, pencari data di spreadsheet", "XLOOKUP nyari satu nilai di satu kolom terus ngambil pasangannya dari kolom lain. Bentuknya =XLOOKUP(yang dicari; kolom pencarian; kolom hasil). Pemisahnya titik koma atau koma, tergantung setelan bahasa.", "Bikin 5 nama dan kota di Google Sheets, terus cari kota satu orang.", "XLOOKUP dipakai buat apa?", ["Ngambil data pasangan dari kolom lain", "Ngurutin data", "Bikin grafik"], "cara pakai XLOOKUP"],
+  ["Badan", "Kenapa lari pelan itu latihan beneran", "Lari santai ngelatih jantung, pembuluh kecil di otot, dan mitokondria tanpa bikin badan remuk. Makanya banyak pelari ngabisin sebagian besar latihannya di tempo pelan. Patokannya: masih bisa ngobrol satu kalimat utuh.", "Pas jalan atau lari berikutnya, coba ngomong satu kalimat penuh.", "Tanda tempo lu masih santai?", ["Masih bisa ngomong satu kalimat", "Napas ngos-ngosan", "Betis kebakar"], "easy run zona 2 pemula"],
+  ["Desain", "Kontras bikin mata tau harus ke mana", "Mata ketarik ke yang paling beda: paling gede, paling tebal, atau warnanya paling nyolok. Kalau semuanya ditebelin, ga ada yang menonjol. Pilih satu bintang utama per layar.", "Liat satu poster. Apa yang lu liat pertama, dan kenapa?", "Kalau semua teks ditebelin, apa jadinya?", ["Ga ada yang menonjol", "Semuanya kebaca duluan", "Lebih rapi"], "visual hierarchy desain dasar"],
+  ["Logika", "Bareng belum tentu sebab", "Penjualan es krim sama kasus orang tenggelam bisa naik barengan. Bukan es krimnya yang bahaya, tapi cuaca panas ngedorong dua-duanya. Tiap liat dua hal naik bareng, tanya: ada faktor ketiga ga?", "Cari satu judul berita yang bilang \"X bikin Y\". Cari faktor ketiganya.", "Dua hal naik barengan artinya?", ["Belum tentu satu nyebabin yang lain", "Pasti satu nyebabin yang lain", "Pasti kebetulan"], "korelasi bukan kausalitas"],
+  ["Indonesia", "Garis yang misahin hewan Indonesia", "Di antara Bali dan Lombok, terus naik antara Kalimantan dan Sulawesi, ada Garis Wallace. Di baratnya hewan mirip Asia, kayak harimau dan gajah. Ke timur mulai muncul yang mirip Australia. Penyebabnya laut dalam yang tetap jadi pemisah walau zaman es bikin laut surut.", "Buka peta, tarik garis di Selat Lombok sampai Selat Makassar.", "Garis Wallace lewat antara pulau apa?", ["Bali dan Lombok", "Jawa dan Bali", "Sumatra dan Jawa"], "garis wallace"],
+  ["Cara belajar", "Cicil, jangan diborong", "Belajar 20 menit di tiga hari beda biasanya lebih nempel daripada sejam sekaligus. Jeda bikin otak kerja lagi buat manggil ingatan, dan kerja itu yang nguatin.", "Pilih satu pelajaran kemarin, inget-inget lagi 1 menit.", "Mana yang lebih tahan lama?", ["20 menit di tiga hari beda", "60 menit sekaligus", "60 menit sebelum tidur"], "spaced repetition"],
+  ["AI", "AI bisa pede padahal salah", "Model bahasa nyusun kata yang paling masuk akal, bukan ngecek kebenaran. Jadi dia bisa ngarang judul buku, angka, atau link dengan nada yakin. Buat hal penting, minta sumbernya terus buka sendiri.", "Tanya AI soal topik yang lu kuasain. Cari satu yang salah.", "Apa yang dilakuin kalau AI kasih fakta penting?", ["Cek ke sumber aslinya", "Percaya kalau nadanya yakin", "Tanya AI yang sama sekali lagi"], "halusinasi AI"],
+  ["Reptil", "Reptil butuh tempat hangat dan tempat adem", "Reptil ga bikin panas badan sendiri kayak kita, jadi suhunya diatur dengan pindah tempat. Kandang yang bener punya sisi hangat dan sisi adem. Tanpa itu pencernaannya bisa keganggu.", "Gambar kandang sederhana: mana sisi hangat, adem, dan tempat sembunyi.", "Kenapa kandang butuh dua suhu?", ["Biar dia bisa ngatur suhu badannya", "Biar kandangnya keliatan bagus", "Biar makanannya awet"], "leopard gecko temperature gradient"],
+  ["Ngomong", "Ceritain pengalaman pakai STAR", "STAR: Situasi, Tugas, Aksi, Hasil. Ceritain kejadiannya singkat, lama di bagian apa yang lu lakuin, tutup dengan hasilnya. Cocok buat interview atau cerita biasa.", "Ceritain satu momen lu ngurus fanbase pakai empat bagian itu.", "Bagian STAR yang paling panjang harusnya?", ["Aksi", "Situasi", "Tugas"], "metode STAR interview"],
+  ["Sains", "Kenapa es ngambang", "Kebanyakan benda makin padat pas membeku. Air kebalik: molekulnya nyusun kisi yang renggang, jadi es lebih ringan dari air cair di volume yang sama. Makanya danau beku dari atas dan ikan di bawahnya bisa hidup.", "Taruh es di gelas penuh air, tandain permukaannya, liat pas esnya cair.", "Kenapa es ngambang?", ["Es lebih renggang dari air", "Es isinya udara semua", "Es lebih dingin"], "kenapa es mengapung"],
+  ["Komputer", "Pivot table, ngeringkas data sekali seret", "Pivot table ngubah daftar panjang jadi ringkasan: total per orang, per bulan, per kategori. Lu cuma milih apa jadi baris dan apa yang dihitung. Data aslinya ga berubah.", "Di Google Sheets, buka Sisipkan lalu Tabel pivot dari data bebas.", "Pivot table buat apa?", ["Ngeringkas data", "Nerjemahin data", "Ngehapus data dobel"], "pivot table google sheets pemula"],
+  ["Badan", "Otot tumbuh pas istirahat", "Latihan ngasih sinyal, tapi perbaikan dan pertumbuhannya kejadian sesudahnya. Butuh tidur, protein, dan jeda sebelum otot yang sama dihajar lagi, biasanya sekitar 48 jam.", "Cek jadwal latihan lu: ada jeda sehari antar sesi yang sama ga?", "Kapan otot dibangun?", ["Pas istirahat sesudah latihan", "Pas lagi ngangkat", "Pas pemanasan"], "recovery otot setelah latihan"],
+  ["Foto", "Aturan sepertiga", "Bagi layar jadi 3x3. Taruh objek di garis atau titik potongnya, bukan selalu di tengah. Fotonya kerasa lebih hidup karena ada ruang kosong. Ini patokan, bukan hukum.", "Nyalain grid kamera, foto satu benda di tengah dan di titik potong.", "Objeknya ditaruh di mana?", ["Di titik potong garis", "Selalu di tengah", "Di pojok paling ujung"], "rule of thirds fotografi"],
+  ["Logika", "Otak nyari yang setuju sama kita", "Kita gampang nemu bukti yang cocok sama keyakinan sendiri dan cuek sama yang ngelawan. Namanya confirmation bias. Obatnya: sengaja nyari alasan kenapa lu bisa salah.", "Ambil satu pendapat lu, tulis satu alasan kuat yang ngebantah.", "Cara ngelawan confirmation bias?", ["Nyari bukti yang ngebantah", "Nyari bukti tambahan yang setuju", "Nanya temen yang sepaham"], "confirmation bias"],
+  ["Indonesia", "Letusan Tambora dan tahun tanpa musim panas", "Gunung Tambora di Sumbawa meletus April 1815, letusan terbesar yang pernah tercatat. Partikel sulfatnya nutup sebagian cahaya matahari. Tahun 1816 Eropa dan Amerika Utara dingin sampai panen gagal.", "Cari Tambora di peta, liat ukuran kawahnya dari satelit.", "Apa dampak Tambora di 1816?", ["Musim panas jadi dingin di Eropa", "Gempa di Amerika", "Laut Jawa surut"], "letusan tambora 1815"],
+  ["Cara belajar", "Jelasin kayak ke anak kecil", "Coba jelasin topik pakai kata sederhana. Titik lu mulai muter-muter atau pakai istilah ribet itu bagian yang belum lu paham. Balik ke situ, terus ulang.", "Jelasin satu hal yang lu kuasain dalam tiga kalimat tanpa istilah.", "Kalau penjelasan lu mentok, artinya?", ["Bagian itu belum lu paham", "Pendengarnya kurang pinter", "Topiknya ga penting"], "teknik feynman"],
+  ["Internet", "Cara kenal link tipuan", "Yang nentuin pemilik situs itu bagian tepat sebelum .com atau .co.id, dibaca dari kanan. Jadi bank.com.hadiah.xyz itu punya hadiah.xyz, bukan bank. Gembok cuma berarti koneksinya terenkripsi, bukan situsnya jujur.", "Cek tiga link di chat lu, cari nama domain aslinya.", "Situs login.toko.com.promo.xyz punya siapa?", ["promo.xyz", "toko.com", "login.toko"], "cara cek link phishing"],
+  ["Reptil", "Ekor gecko itu tabungan", "Leopard gecko nyimpen lemak di ekor. Ekor gemuk tanda dia cukup makan. Kalau kaget banget ekornya bisa lepas dan tumbuh lagi, tapi bentuknya beda dan cadangannya kebuang. Jadi jangan pernah megang ekornya.", "Cari foto ekor asli sama ekor hasil tumbuh ulang, bandingin.", "Ekor gecko gemuk tandanya?", ["Cadangan lemaknya cukup", "Dia lagi sakit", "Dia lagi marah"], "leopard gecko tail regrowth"],
+  ["Ngomong", "Dengerin dulu, ulang, baru jawab", "Sebelum bales, ulang inti omongan orang pakai kata lu: \"Jadi yang bikin kesel itu jadwalnya, ya?\" Dia ngerasa didengerin, dan lu bisa ngecek salah tangkap atau nggak.", "Di satu obrolan hari ini, ulang intinya sebelum kasih pendapat.", "Kenapa ngulang inti omongan orang?", ["Buat ngecek paham lu bener", "Biar keliatan pinter", "Biar obrolannya cepet selesai"], "active listening"],
+  ["Sains", "Petir duluan, guntur belakangan", "Cahaya nyampe hampir seketika, suara cuma sekitar 340 meter per detik. Hitung detik antara kilat dan guntur, bagi tiga, itu kira-kira jaraknya dalam kilometer. Kalau udah kedengeran guntur, mending masuk ruangan.", "Hafalin rumusnya: detik dibagi tiga.", "Jeda 9 detik artinya petirnya sejauh?", ["Sekitar 3 km", "Sekitar 9 km", "Sekitar 1 km"], "menghitung jarak petir"],
+  ["Komputer", "Ctrl+Shift+V dan riwayat clipboard", "Ctrl+Shift+V di banyak aplikasi nempel teks tanpa format aslinya. Di Windows, tombol Windows+V buka daftar yang pernah lu salin. Pertama kali dipakai, riwayatnya dinyalain dulu.", "Salin tiga teks beda, terus buka Windows+V.", "Windows+V buat apa?", ["Buka riwayat salinan", "Ngunci layar", "Nutup aplikasi"], "windows clipboard history"],
+  ["Badan", "Kafein ngeblok rasa ngantuk", "Selama bangun, adenosin numpuk di otak dan bikin ngantuk. Kafein nempatin tempat duduknya, jadi ngantuknya ga kerasa, bukan ilang. Separuh kafein masih ada sekitar 5 jam kemudian, jadi kopi sore bisa ganggu tidur.", "Hitung: kapan kopi atau teh terakhir lu biar aman buat tidur?", "Kafein kerjanya gimana?", ["Ngehalangin sinyal ngantuk", "Nambah energi baru", "Ngilangin capek permanen"], "cara kerja kafein adenosin"],
+  ["Editing", "Potong di tengah gerakan", "Pindah shot pas orangnya lagi gerak, misalnya pas duduk atau nengok. Mata sibuk ngikutin gerakan, jadi potongannya ga kerasa. Editor nyebutnya cut on action.", "Tonton 1 menit film, hitung berapa kali potongannya pas ada gerakan.", "Kapan potongan paling ga kerasa?", ["Pas ada gerakan", "Pas semuanya diem", "Pas layarnya gelap"], "cut on action editing"],
+  ["Logika", "Yang selamat doang yang keliatan", "Di Perang Dunia II ada usul nebelin bagian pesawat yang banyak bolongnya. Ahli statistik Abraham Wald bilang kebalik: pesawat yang kena di bagian lain ga pernah pulang. Hati-hati nyimpulin cuma dari yang berhasil.", "Ambil satu cerita sukses. Berapa orang yang nyoba sama tapi gagal?", "Bagian mana yang harusnya ditebelin?", ["Yang ga berlubang di pesawat yang pulang", "Yang paling banyak bolongnya", "Semuanya rata"], "survivorship bias wald"],
+  ["Indonesia", "Bahasa Indonesia dipilih dari bahasa pelabuhan", "Bahasa Indonesia dikembangin dari Melayu, padahal penutur Jawa jauh lebih banyak. Melayu udah lama jadi bahasa dagang antarpulau dan ga pakai tingkatan halus-kasar kayak Jawa. Namanya dikuatin lewat Sumpah Pemuda 1928.", "Cari lima kata Indonesia yang asalnya dari bahasa lain.", "Bahasa Indonesia berakar dari?", ["Melayu", "Jawa", "Sanskerta"], "sejarah bahasa indonesia melayu"],
+  ["Cara belajar", "Satu kerjaan, satu waktu", "Otak ga beneran multitasking, dia bolak-balik ganti tugas. Tiap pindah ada sisa perhatian yang ketinggalan di tugas lama, jadi lebih lambat dan gampang salah.", "Kerjain satu hal 15 menit, HP di ruangan lain.", "Multitasking itu sebenernya?", ["Ganti-ganti tugas dengan cepet", "Dua tugas jalan barengan penuh", "Cara paling hemat waktu"], "attention residue multitasking"],
+  ["AI", "Suruh AI nanya balik", "Kalau lu sendiri belum jelas maunya apa, tambahin: \"Tanya gw dulu sampai lu cukup paham.\" Pertanyaannya sering nunjukin hal yang belum lu pikirin, dan hasilnya lebih pas.", "Pakai kalimat itu buat satu rencana kecil minggu ini.", "Kapan trik ini paling kepake?", ["Pas lu belum jelas maunya apa", "Pas butuh hitung cepet", "Pas mau hasil sependek mungkin"], "minta AI bertanya dulu prompt"],
+  ["Reptil", "Jangkrik aja ga cukup", "Serangga peliharaan biasanya miskin kalsium. Pemelihara ngasih makan bergizi ke serangganya dulu, lalu naburin bubuk kalsium. Kekurangan kalsium bisa bikin tulang gecko lembek dan bengkok.", "Tulis daftar makanan dan suplemen yang harus disiapin.", "Kenapa serangganya ditaburin kalsium?", ["Biar tulang geckonya kuat", "Biar serangganya wangi", "Biar geckonya cepet tidur"], "leopard gecko calcium gut loading"],
+  ["Ngomong", "Minta tolong yang gampang dijawab", "\"Bisa bantu?\" bikin orang mikir keras. Mending jelas: apa yang diminta, berapa lama, dan kapan. Contoh: \"Bisa cek poster ini 5 menit sebelum jam 7?\" Kasih jalan buat nolak juga.", "Tulis satu permintaan pakai apa, berapa lama, dan kapan.", "Permintaan yang bagus itu?", ["Spesifik dan ada batas waktunya", "Panjang dan penuh basa-basi", "Dibikin samar biar sopan"], "cara meminta bantuan efektif"],
+  ["Sains", "Kenapa daun hijau", "Klorofil paling banyak nyerap cahaya merah dan biru buat fotosintesis. Hijau lebih sedikit kepake, sebagian dipantulin dan nyampe ke mata kita.", "Cari daun yang bukan hijau. Kira-kira pigmen apa yang dominan?", "Warna yang paling dikit diserap klorofil?", ["Hijau", "Merah", "Biru"], "kenapa daun berwarna hijau"],
+  ["Komputer", "Cari di Google kayak detektif", "Tanda kutip nyari kalimat persis. Tanda minus ngebuang kata. site: nyari di satu situs aja, dan filetype:pdf nyari dokumen. Semuanya bisa digabung.", "Coba cari: \"panduan lari\" filetype:pdf", "Cara nyari di satu situs aja?", ["site:", "minus", "filetype:"], "google search operator"],
+  ["Badan", "Pemanasan itu gerak, bukan diem", "Sebelum lari, lebih cocok gerakan dinamis: jalan cepet, angkat lutut, ayun kaki. Nahan tarikan statis lama tepat sebelum olahraga bisa nurunin tenaga sementara. Yang statis pindahin ke sesudahnya.", "Bikin pemanasan 3 menit dari tiga gerakan.", "Sebelum lari paling cocok?", ["Gerakan dinamis", "Nahan split 2 menit", "Langsung sprint"], "dynamic warm up lari"],
+  ["Desain", "Ruang kosong itu kerja juga", "Jarak nentuin apa yang kelompok dan apa yang terpisah. Dua hal yang deketan dibaca satu keluarga, tanpa perlu garis. Kalau desain kerasa sumpek, coba jauhin dulu, jangan tambah kotak.", "Ambil satu desain lu, gedein jarak antar kelompoknya.", "Cara nunjukin dua hal satu kelompok?", ["Deketin", "Kasih warna acak", "Gedein dua-duanya"], "prinsip proximity desain"],
+  ["Logika", "Bagi masalah jadi lima kenapa", "Pas ada masalah, tanya \"kenapa\" berulang, biasanya sekitar lima kali, sampai ketemu akarnya. Telat bangun, kenapa? Tidur malem. Kenapa? Game kelamaan. Kenapa? Ga ada alarm stop. Nah, itu yang dibenerin.", "Ambil satu masalah kecil, tanya kenapa sampai mentok.", "Tujuan lima kenapa?", ["Nemuin akar masalah", "Nyari siapa yang salah", "Manjangin diskusi"], "5 whys"],
+  ["Indonesia", "Borobudur sempet ilang dari ingatan", "Borobudur dibangun sekitar abad ke-8 sampai ke-9. Terus lama ditinggalin, ketutup abu dan tumbuhan. Tahun 1814 Raffles ngirim H.C. Cornelius buat ngebersihin setelah denger dari warga setempat.", "Liat denah Borobudur dari atas, hitung terasnya.", "Kapan Borobudur dibangun?", ["Sekitar abad ke-8 sampai ke-9", "Sekitar abad ke-15", "Sekitar abad ke-1"], "sejarah penemuan borobudur"],
+  ["Cara belajar", "Salah dulu itu bagus", "Nebak sebelum tau jawabannya, walau salah, bikin jawaban benernya lebih nempel, asal abis itu dikoreksi. Jadi kuis di awal bukan buat nilai, tapi buat manasin otak.", "Sebelum baca topik baru, tebak dulu tiga hal tentangnya.", "Nebak salah itu berguna kalau?", ["Langsung dikoreksi", "Dibiarin aja", "Cuma sekali seumur hidup"], "pretesting effect"],
+  ["Internet", "Password panjang ngalahin yang ribet", "Empat kata acak lebih susah ditebak komputer dan lebih gampang diinget daripada satu kata yang hurufnya diganti simbol. Yang paling penting: beda tiap akun, dan nyalain verifikasi dua langkah.", "Nyalain verifikasi dua langkah di satu akun penting.", "Mana yang paling kuat?", ["Empat kata acak", "P@ssw0rd", "Nama plus tahun lahir"], "passphrase vs password"],
+  ["Reptil", "Hidupnya bisa belasan tahun", "Leopard gecko yang dirawat baik umumnya hidup 10 sampai 20 tahun. Jadi ini komitmen panjang: makan, suhu, kebersihan, dan dokter hewan yang bisa nanganin reptil.", "Cari satu dokter hewan reptil di kota lu.", "Umur leopard gecko peliharaan umumnya?", ["10 sampai 20 tahun", "2 sampai 3 tahun", "50 tahun lebih"], "leopard gecko lifespan care"],
+  ["Ngomong", "Kritik hasilnya, bukan orangnya", "\"Lu berantakan\" bikin orang defensif. \"Posternya kebanyakan font, coba sisain dua\" bisa dikerjain. Sebut yang keliatan, dampaknya, terus usulnya.", "Ubah satu kritik kasar jadi tiga bagian itu.", "Kritik yang berguna itu soal?", ["Hasil kerja yang bisa diubah", "Sifat orangnya", "Kesalahan lamanya"], "cara memberi feedback SBI"],
+  ["Sains", "Bulan selalu nunjukin muka yang sama", "Bulan muter di porosnya selama waktu yang sama dengan dia ngelilingin Bumi, sekitar 27 hari. Jadi sisi yang ngadep kita itu-itu aja. Sisi baliknya tetap kena matahari, cuma ga keliatan dari sini.", "Foto bulan malam ini, cari bercak gelapnya.", "Kenapa muka bulan sama terus?", ["Putaran dan orbitnya sama lama", "Bulan ga muter", "Sisi lainnya selalu gelap"], "tidal locking bulan"],
+  ["Komputer", "Apa itu API", "API itu kayak pelayan restoran. Aplikasi lu pesen lewat dia, dapur nyiapin, lu ga perlu masuk dapur. App cuaca misalnya, minta data ke server lewat API.", "Sebutin satu app di HP lu yang pasti ngambil data dari luar.", "Fungsi API?", ["Jalur dua aplikasi saling minta data", "Ngebersihin virus", "Nyimpen foto"], "apa itu API penjelasan sederhana"],
+  ["Badan", "Cahaya pagi nyetel jam badan", "Cahaya terang di pagi hari ngasih tau otak kalau hari udah mulai. Efeknya ngantuk malem dateng lebih awal. Cahaya luar ruangan jauh lebih terang daripada lampu, walau mendung.", "Besok keluar 10 menit dalam sejam setelah bangun.", "Cahaya pagi bikin?", ["Ngantuk malem dateng lebih awal", "Susah tidur malem", "Kulit langsung putih"], "ritme sirkadian cahaya pagi"],
+  ["Kreatif", "Tiga detik pertama nentuin", "Orang mutusin lanjut nonton atau nggak dalam hitungan detik. Mulai dari bagian paling menarik atau pertanyaan, bukan salam dan perkenalan.", "Tulis tiga kalimat pembuka buat satu postingan fanbase.", "Pembuka video yang bagus?", ["Langsung bagian menarik", "Salam panjang", "Logo 5 detik"], "hook video pendek"],
+  ["Logika", "Biaya yang udah lewat ga usah dikejar", "Kita suka nerusin sesuatu cuma karena udah terlanjur keluar waktu. Padahal waktunya ga balik. Pertanyaan yang bener: kalau mulai dari hari ini, masih mau lanjut ga?", "Pilih satu hal yang lu terusin karena terlanjur. Tanyain itu.", "Keputusan lanjut harusnya liat?", ["Ke depannya gimana", "Udah habis berapa lama", "Apa kata orang"], "sunk cost fallacy"],
+  ["Indonesia", "Kenapa Indonesia banyak gunung api", "Indonesia ada di pertemuan beberapa lempeng. Lempeng yang nyusup ke bawah ngelepas air, bikin batuan di atasnya lebih gampang leleh jadi magma. Hasilnya deretan gunung, plus tanah yang subur.", "Cari gunung api aktif paling deket dari rumah lu.", "Penyebab utama deretan gunung api?", ["Lempeng nyusup ke bawah lempeng lain", "Panas matahari khatulistiwa", "Banyaknya hujan"], "subduksi gunung api indonesia"],
+  ["Cara belajar", "Tidur itu bagian dari belajar", "Selama tidur otak ngulang dan nyimpen yang dipelajarin siangnya. Begadang buat ngafal malah ngurangin yang nempel, dan besoknya susah nyerap yang baru.", "Ulang satu hal 2 menit sebelum tidur malam ini.", "Apa yang kejadian pas tidur?", ["Ingatan dikuatin", "Otak mati total", "Semua ingatan dihapus"], "tidur dan konsolidasi memori"],
+  ["AI", "Pecah tugas gede jadi langkah", "Minta \"bikinin semuanya\" sering hasilnya dangkal. Minta kerangka dulu, cek, baru isi per bagian. Salah arah ketauan dari awal, jadi ga kerja dua kali.", "Minta AI bikin kerangka satu tulisan, benerin sebelum lanjut.", "Langkah pertama yang bagus?", ["Minta kerangka dulu", "Minta hasil akhir langsung", "Minta 20 versi"], "prompt bertahap"],
+  ["Reptil", "Dia aktif pas senja", "Leopard gecko aktif terutama pas senja dan malam, jadi siang dia banyak sembunyi. Asalnya dari daerah kering berbatu di sekitar Afganistan, Pakistan, dan India barat laut. Makanya butuh tempat sembunyi.", "Bayangin jadwal lu: jam berapa paling pas ngasih makan?", "Kapan dia paling aktif?", ["Senja dan malam", "Tengah hari", "Pagi buta doang"], "leopard gecko crepuscular"],
+  ["Ngomong", "Diem dua detik lebih baik dari \"eee\"", "Jeda pendek bikin lu keliatan mikir, dan pendengar punya waktu nyerap. Kata pengisi biasanya muncul karena takut sepi. Ganti sama napas.", "Rekam suara 1 menit, hitung berapa kali \"eee\".", "Pengganti kata pengisi?", ["Jeda pendek", "Ngomong lebih cepet", "Ketawa"], "mengurangi filler words"],
+  ["Sains", "Kenapa bawang bikin nangis", "Pas dipotong, sel bawang pecah dan bikin gas yang kalau kena mata jadi perih, terus air mata keluar buat ngebilas. Pisau tajam ngerusak sel lebih sedikit. Bawang dingin juga ngelepas gas lebih pelan.", "Dinginin bawang 15 menit sebelum motong, bandingin.", "Cara ngurangin perihnya?", ["Pisau tajam dan bawang dingin", "Pisau tumpul", "Motong deket muka"], "kenapa bawang bikin nangis"],
+  ["Komputer", "Aturan backup 3-2-1", "Simpan tiga salinan, di dua jenis tempat, satu di lokasi lain atau cloud. HP ilang atau laptop rusak jadi ga nyeret semuanya.", "Cadangin satu folder penting hari ini.", "Angka 1 artinya?", ["Satu salinan di tempat lain", "Satu password", "Sekali setahun"], "backup 3-2-1"],
+  ["Badan", "Otak telat tau kalau kenyang", "Sinyal kenyang dari perut dan usus butuh waktu, sering disebut sekitar 20 menit. Makan ngebut gampang kelewatan. Ngunyah pelan dan jeda sebelum nambah bisa bantu.", "Di makan berikutnya, tunggu 10 menit sebelum nambah.", "Kenapa makan pelan bantu?", ["Sinyal kenyang sempet nyampe", "Makanannya jadi lebih dikit kalorinya", "Perutnya mengecil"], "sinyal kenyang makan pelan"],
+  ["Kreatif", "Batasan bikin ide keluar", "Bebas total sering bikin bengong. Batasan kayak \"cuma dua warna\" atau \"maksimal 50 kata\" ngasih otak masalah yang jelas buat dipecahin.", "Bikin satu gambar atau tulisan pakai dua batasan, 10 menit.", "Kenapa batasan bantu?", ["Masalahnya jadi jelas", "Ga perlu mikir", "Hasilnya pasti bagus"], "creative constraints"],
+  ["Logika", "Angka tanpa pembanding bisa nipu", "\"Naik 100%\" kedengeran gede, padahal bisa dari 1 jadi 2 orang. Selalu tanya: dari berapa ke berapa, dan dibanding apa?", "Cari satu persentase di berita, cari angka aslinya.", "Yang harus ditanya pas liat \"naik 100%\"?", ["Dari berapa ke berapa", "Siapa yang nulis", "Jam berapa terbitnya"], "risiko relatif vs absolut"],
+  ["Cara belajar", "Lihat lagi yang udah lu lewatin", "Liat ke belakang seminggu sekali bikin lu sadar pola: topik apa yang bikin penasaran, apa yang lupa. Dari situ gampang milih satu hal buat didalemin.", "Buka catatan belajar lu, pilih satu topik buat didalemin minggu ini.", "Gunanya ngelihat catatan lama?", ["Nemuin pola dan topik favorit", "Nyalahin diri sendiri", "Ngehapus yang jelek"], "weekly review belajar"]
+];
+const kerjaQuest = () => state.habits.find(h => h.semula && /lamar/i.test(h.name));
+const kerjaOff = () => kerjaQuest()?.repeat === 'off';
+// Semua yang udah dipelajarin, terbaru dulu: [tanggal, catatan]
+const ilmuLog = () => Object.keys(state.log).filter(k => state.log[k].ilmu).sort().reverse().map(k => [k, state.log[k].ilmu]);
+// Yang belum pernah dulu, yang dilewatin belakangan. Kalau semua habis, muter dari yang paling lama
+function ilmuHariIni() {
+  const kini = state.log[dayKey()]?.ilmu;
+  if (kini) return kini.i ?? -1;
+  const urut = ilmuLog().map(x => x[1].i), lewat = state.lewatIlmu || [], sisa = ILMU.map((_, i) => i).filter(i => !urut.includes(i));
+  const pilih = [...sisa.filter(i => !lewat.includes(i)), ...lewat.filter(i => sisa.includes(i))];
+  return pilih[0] ?? [...new Set(urut.filter(i => i !== undefined))].pop() ?? 0;
+}
+const judulIlmu = () => state.log[dayKey()]?.ilmu?.judul || ILMU[ilmuHariIni()][1];
+function soalIlmu(i, geser, habis) {
+  const [, , , , tanya, jawab] = ILMU[i], box = el('div'), kata = el('p'), putar = (i + geser) % 3;
+  kata.setAttribute('role', 'status');
+  box.append(el('p', '', tanya));
+  const tombol = [0, 1, 2].map(n => (n + putar) % 3).map(n => {
+    const b = el('button', 'opsi', jawab[n]);
+    b.onclick = () => {
+      tombol.forEach(t => { t.disabled = true; if (t.textContent === jawab[0]) t.classList.add('betul'); });
+      if (n) b.classList.add('salah');
+      kata.textContent = n ? 'Belum pas. Yang bener: ' + jawab[0] + '.' : 'Bener!';
+      n ? beep(220, 165) : beep(660, 880);
+      habis?.(!n);
+    };
+    return b;
+  });
+  box.append(...tombol, kata);
+  return box;
+}
+function bukaIlmu(h, sendiri) {
+  const d = $('ilmu'), kini = state.log[dayKey()]?.ilmu, i = sendiri ? -1 : ilmuHariIni(), materi = ILMU[i], parts = [];
+  let benar = kini?.benar;
+  const tutup = el('button', 'btn', '✕'), atas = el('div', 'row'), judul = el('h2', '', materi ? materi[1] : kini?.judul || 'Belajar hal lain');
+  judul.id = 'ilmuJudul';
+  tutup.setAttribute('aria-label', 'Tutup');
+  tutup.style.cssText = 'min-width:48px;padding:4px';
+  tutup.onclick = () => d.close();
+  atas.append(el('span', 'tag', materi ? materi[0] : 'Pilihan lu'), tutup);
+  parts.push(atas, judul);
+  let nama;
+  if (materi) {
+    const coba = el('p', 'coba'), video = el('a', 'link', 'Cari videonya di YouTube');
+    coba.append(el('b', '', 'Coba sekarang: '), materi[3]);
+    video.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(materi[6]);
+    video.target = '_blank'; video.rel = 'noopener noreferrer';
+    video.style.cssText = 'display:inline-block;min-height:44px;padding-top:12px';
+    parts.push(el('p', '', materi[2]), coba, video, el('h3', '', 'Kuis kilat'), soalIlmu(i, 0, v => benar = v));
+    // Ulangan kecil dari 3 atau 7 hari lalu, biar nempel
+    const lama = [3, 7].map(n => state.log[dayKey(n)]?.ilmu?.i).find(x => x !== undefined && x !== i);
+    if (lama !== undefined && !kini) parts.push(el('h3', '', 'Masih inget? ' + ILMU[lama][1]), soalIlmu(lama, 1));
+  } else if (!kini) {
+    const label = el('label', '', 'Belajar apa?');
+    nama = el('input'); nama.id = 'ilmuNama'; nama.maxLength = 60; nama.autocomplete = 'off';
+    label.htmlFor = 'ilmuNama';
+    parts.push(label, nama);
+  }
+  const label = el('label', '', 'Yang lu dapet, satu kalimat (opsional)'), kotak = el('textarea'), beres = el('button', 'btn solid', kini ? 'Simpan catatan' : 'Beres, gw paham');
+  kotak.id = 'ilmuCatat'; kotak.maxLength = 300; kotak.value = kini?.catatan || ''; label.htmlFor = 'ilmuCatat';
+  beres.onclick = () => {
+    if (nama && !nama.value.trim()) { nama.focus(); return toast('Tulis dulu belajar apa'); }
+    const t = today(), isi = materi ? { i } : { judul: nama ? nama.value.trim() : kini.judul };
+    if (benar !== undefined) isi.benar = benar;
+    if (kotak.value.trim()) isi.catatan = kotak.value.trim();
+    t.ilmu = isi;
+    const r = beres.getBoundingClientRect();
+    d.close();
+    if (!t.done.includes(h.id)) return toggle(h.id, { x: r.x + r.width / 2, y: r.y });
+    save(); render(); toast('Catatan disimpan');
+  };
+  parts.push(label, kotak, beres);
+  if (!kini) {
+    const duo = el('div', 'acts'), ganti = el('button', 'link', sendiri ? 'Balik ke materi hari ini' : 'Ganti topik');
+    ganti.onclick = () => {
+      if (!sendiri) { state.lewatIlmu = [...(state.lewatIlmu || []).filter(x => x !== i), i]; save(); render(); }
+      bukaIlmu(h);
+    };
+    duo.append(ganti);
+    if (!sendiri) {
+      const lain = el('button', 'link', 'Gw belajar hal lain');
+      lain.onclick = () => bukaIlmu(h, true);
+      duo.append(lain);
+    }
+    parts.push(duo);
+  }
+  $('ilmuIsi').replaceChildren(...parts);
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+function renderCatatan() {
+  const semua = ilmuLog(), kerja = kerjaQuest();
+  $('catatanInfo').textContent = semua.length ? semua.length + ' hal udah dipelajarin' : 'Masih kosong';
+  $('catatanList').replaceChildren(...(semua.length ? semua.slice(0, 60).map(([k, v]) => {
+    const li = el('li');
+    li.append(el('small', 'dim', new Date(k + 'T12:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' · ' + (ILMU[v.i]?.[0] || 'Pilihan lu')), el('b', '', v.judul || ILMU[v.i][1]));
+    if (v.catatan) li.append(el('p', '', v.catatan));
+    return li;
+  }) : [el('li', '', 'Pelajaran yang udah lu beresin bakal kekumpul di sini.')]));
+  $('kerjaLagi').hidden = !kerja;
+  if (kerja) $('kerjaLagi').textContent = kerjaOff() ? 'Munculin lagi quest cari kerja' : 'Istirahatin quest cari kerja';
+}
+$('kerjaLagi').onclick = () => {
+  const h = kerjaQuest();
+  h.repeat = kerjaOff() ? h.semula : 'off';
+  today(); save(); render();
+  toast(kerjaOff() ? 'Quest cari kerja diistirahatin' : 'Quest cari kerja muncul lagi');
+};
+
 let tabKini = 'today';
 function render() {
   applyPrayer();
   syncRekap();
-  const tip = TIPS[Math.floor(Date.parse(dayKey()) / 864e5) % TIPS.length];
+  const tips = TIPS.filter(t => !kerjaOff() || !/lamar/i.test(t.join())), tip = tips[Math.floor(Date.parse(dayKey()) / 864e5) % tips.length];
   $('tipTitle').textContent = tip[0];
   $('tipText').textContent = tip[1];
   const info = levelInfo(totalXp()), now = dayDate();
@@ -2615,6 +2817,7 @@ function render() {
   $('jamSalat').textContent = state.habits.filter(h => h.salat).map(h => (h.salat === 'Dzuhur' && hariJumat() ? 'Jumat' : h.salat) + ' ' + h.time.replace(':', '.')).join(' · ');
 
   renderList();
+  renderCatatan();
   renderCal();
   renderGoals();
   renderDuel();
@@ -2661,6 +2864,8 @@ function render() {
     ['100 quest', allDone() >= 100],
     ['Tujuh monster pernah tumbang', SINS.every((_, i) => foeOf(i).level > 1)],
     ['Lima waktu pas adzan dalam sehari', Object.keys(state.log).some(k => adzanCount(k) >= 5)],
+    ['Belajar 7 hal baru', ilmuLog().length >= 7],
+    ['Belajar 30 hal baru', ilmuLog().length >= 30],
     ['Hadiah pertama', state.bought >= 1]
   ].sort((a, b) => b[1] - a[1]);
   $('badgeInfo').textContent = lencana.filter(b => b[1]).length + ' dari ' + lencana.length + ' kebuka';
@@ -2963,7 +3168,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v36';
+const VERSI = 'quest-v37';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
