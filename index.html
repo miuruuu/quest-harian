@@ -555,7 +555,7 @@
       <select id="kota"></select>
       <p class="mono" id="jamSalat"></p>
       <p class="dim">Hitungan pakai sudut Kemenag dan bisa beda 1-2 menit. Patokannya tetap adzan masjid lu.</p>
-      <p class="dim">Sunah muakkad: sebelum Subuh, sebelum dan sesudah Dzuhur, sesudah Maghrib, sesudah Isya.</p>
+      <p class="dim">Sunah muakkad: sebelum Subuh, sebelum dan sesudah Dzuhur, sesudah Maghrib, sesudah Isya. Hari Jumat: tahiyatul masjid pas nyampe, lalu 2 rakaat sesudah Jumat.</p>
       <button class="btn" id="ghairu"></button>
     </details>
     <details class="card advice">
@@ -703,12 +703,21 @@ const sinOf = (h, offset = 0) => h?.salat ? SALAT_SIN[h.salat] : sinAt(h?.time ?
    Ga ikut geser: salat, tugas sekali, quest yang namanya nyebut jam, dan semua dari Dzuhur ke atas */
 const jamSalat = (nama, cadangan) => clock(state.habits.find(h => h.salat === nama)?.time || cadangan);
 const biasaBangun = () => clock(state.habits.find(h => /^bangun/i.test(h.name) && h.time)?.time || '04:00');
+/* Hari Jumat: Dzuhur jadi Salat Jumat, kecuali dicatat salat Dzuhur di rumah */
+const hariJumat = (offset = 0) => dayDate(offset).getDay() === 5;
+const jumatan = (h, offset = 0) => h?.salat === 'Dzuhur' && hariJumat(offset) && caraOf(state.log[dayKey(offset)], h.id) !== 'sendiri';
+const namaOf = (h, offset = 0) => jumatan(h, offset) ? 'Salat Jumat' : h.name;
+const DATANG_JUMAT = { adzan: 'Sebelum khutbah', jeda: 'Pas khutbah', komat: 'Pas komat' };
+const datangOf = (h, v) => jumatan(h) && DATANG_JUMAT[v] || DATANG[v][0];
 function jamOf(h, offset = 0) {
   const digeser = state.log[dayKey(offset)]?.geser?.[h.id];
   if (digeser) return digeser;
   if (!h.time) return 9999;
+  // Jumatan makan waktu lebih lama, jadi quest sejam setelah Dzuhur dirapetin ke belakang
+  const dz = jamSalat('Dzuhur', '11:55'), awal = clock(h.time);
+  if (hariJumat(offset) && !h.salat && !h.jumat && h.repeat !== 'once' && awal >= dz && awal < dz + 60) return Math.ceil((dz + 40 + (awal - dz) / 3) / 5) * 5;
   const asli = clock(h.time), bangun = state.log[dayKey(offset)]?.bangun, biasa = biasaBangun();
-  if (!(bangun > biasa) || h.wajib || h.salat || h.repeat === 'once' || /\d[.:]\d\d/.test(h.name) || asli < biasa) return asli;
+  if (!(bangun > biasa) || h.wajib || h.salat || h.jumat || h.repeat === 'once' || /\d[.:]\d\d/.test(h.name) || asli < biasa) return asli;
   const dzuhur = jamSalat('Dzuhur', '11:55');
   if (asli >= dzuhur) return asli;
   // Dhuha punya batas sendiri: sebelum Dzuhur
@@ -716,7 +725,8 @@ function jamOf(h, offset = 0) {
   if (bangun >= batas) return asli;
   const akhir = Math.max(jamSalat('Ashar', '15:20'), bangun + 60);
   const geser = bangun + (asli - biasa) * (akhir - bangun) / (akhir - biasa);
-  return Math.min(batas, asli === biasa ? bangun : Math.ceil(geser / 5) * 5);
+  const hasil = Math.min(batas, asli === biasa ? bangun : Math.ceil(geser / 5) * 5);
+  return hariJumat(offset) && batas === 9999 && asli !== biasa && hasil >= dz - 45 && hasil < dz + 40 ? Math.ceil((dz + 40) / 5) * 5 : hasil;
 }
 const CITIES = {
   Ambon: [-3.70, 128.18], Balikpapan: [-1.24, 116.85], 'Banda Aceh': [5.55, 95.32], Bandung: [-6.92, 107.61], Banjarmasin: [-3.32, 114.59], Bekasi: [-6.24, 107.00],
@@ -861,6 +871,13 @@ function upgrade(s) {
     s.hpSejak = dayKey();
     s.v14 = true;
   }
+  // Versi 15: quest hari Jumat. Jam siap-siap ngikut Dzuhur, dihitung ulang di applyPrayer
+  if (!s.v15) {
+    for (const [time, name, re, jumat] of [['11:10', 'Siap-siap jumatan: mandi, baju bersih, wangi', /jumatan/i, true], ['16:00', 'Baca Al-Kahfi', /kahfi/i, false]])
+      if (!s.habits.some(h => re.test(h.name))) s.habits.push({ id: s.next++, lahir: dayKey(), name, time, repeat: 'friday', cat: 'ibadah', tier: 'opsional', ...(jumat && { jumat }) });
+    s.salatDay = '';
+    s.v15 = true;
+  }
   s.rewards ||= [{ id: 1, name: 'Nonton 1 episode bonus', cost: 10 }, { id: 2, name: 'Jajan favorit', cost: 30 }];
   s.goals ||= [
     { id: 'job', name: 'Kerja atau penghasilan', action: 'Lamar 2–3 per hari kerja', target: 'Interview pertama di Februari' },
@@ -933,6 +950,8 @@ function applyPrayer() {
   if (!spot || state.salatDay === stamp) return;
   const times = prayerTimes(dayDate(), spot);
   state.habits.forEach(h => { if (h.salat) h.time = times[h.salat]; });
+  const siap = state.habits.find(h => h.jumat), m = Math.floor((clock(times.Dzuhur) - 45) / 5) * 5;
+  if (siap) siap.time = hhmm(m).replace('.', ':');
   state.salatDay = stamp;
   save();
 }
@@ -1204,10 +1223,12 @@ function icsFile() {
   const esc = t => t.replace(/[\\;,]/g, '\\$&').replace(/\n/g, ' ');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Quest Harian//ID'];
-  for (const h of state.habits) {
+  const daftar = state.habits.flatMap(h => h.salat === 'Dzuhur'
+    ? [{ ...h, repeat: 'bukanJumat' }, { ...h, id: h.id + '-jumat', name: 'Salat Jumat', repeat: 'friday' }] : [h]);
+  for (const h of daftar) {
     if (!h.time || h.repeat === 'once') continue;
     // Mulai di hari yang cocok; jam 00.00-02.59 jatuhnya di tanggal berikutnya
-    const shift = clock(h.time) >= 1440 ? 1 : 0, on = { weekday: [1, 2, 3, 4, 5], monthu: [1, 4], friday: [5], saturday: [6], sunday: [0] }[h.repeat];
+    const shift = clock(h.time) >= 1440 ? 1 : 0, on = { bukanJumat: [0, 1, 2, 3, 4, 6], weekday: [1, 2, 3, 4, 5], monthu: [1, 4], friday: [5], saturday: [6], sunday: [0] }[h.repeat];
     let ahead = 0;
     while (on && !on.includes(dayDate(-ahead).getDay())) ahead++;
     const day = ymd(dayDate(-ahead - shift)).replace(/-/g, '');
@@ -1356,10 +1377,10 @@ function setDatang(id, v, at) {
   t.datang ||= {};
   delete t.hit[id + ':adzan'];
   delete t.datang[id];
-  if (old !== v && v === 'adzan') return strike(t, id + ':adzan', t.hit[id], () => t.datang[id] = v, 'Pas adzan. Bonus +10 XP, +1 koin', at);
+  if (old !== v && v === 'adzan') return strike(t, id + ':adzan', t.hit[id], () => t.datang[id] = v, datangOf(state.habits.find(h => h.id === id), v) + '. Bonus +10 XP, +1 koin', at);
   if (old !== v) t.datang[id] = v;
   save(); render();
-  if (old !== v) toast(v === 'jeda' ? 'Sebelum komat. Bonus +5 XP' : v === 'awal' ? 'Awal waktu. Bonus +5 XP' : 'Tercatat');
+  if (old !== v) toast(v === 'jeda' ? datangOf(state.habits.find(h => h.id === id), v) + '. Bonus +5 XP' : v === 'awal' ? 'Awal waktu. Bonus +5 XP' : 'Tercatat');
 }
 
 // Setengah dari porsi push-up latihan, biar ringan dan ga ganggu hari latihan
@@ -1793,12 +1814,12 @@ function renderList() {
     const pukul = h.time ? hhmm(at(h)) + (at(h) !== clock(h.time) ? ' (biasanya ' + hhmm(clock(h.time)) + ')' : '') : '';
     const cara = ok && caraOf(log, h.id), alasan = log?.alasan?.[h.id];
     const when = ringkas
-      ? [hhmm(at(h)), cara && (cara === 'jamaah' ? 'Berjamaah' : 'Sendiri'), came && DATANG[came][0], mini && 'Versi 5 menit', alasan].filter((x, i) => x && (i || h.time))
+      ? [hhmm(at(h)), cara && (cara === 'jamaah' ? 'Berjamaah' : 'Sendiri'), came && datangOf(h, came), mini && 'Versi 5 menit', alasan].filter((x, i) => x && (i || h.time))
       : [h === next ? (at(h) <= mins ? 'Sekarang' : 'Berikutnya') : '', pukul, h.wajib ? 'Wajib' : '', h.wajib || h.repeat === 'daily' ? '' : REPEAT[h.repeat]].filter(Boolean);
     const xp = 10 - (mini ? 5 : 0) + (came ? DATANG[came][1] : 0) + (ok && log.push?.[h.id] ? 5 : 0), koin = came === 'adzan' ? 2 : 1;
     // +10 XP itu biasa, jadi cuma ditulis kalau beda atau kalau kena HP
     const hasil = missed ? (h.cat === 'ibadah' ? 'Terlewat' : 'Ga dikerjain') + (log.kena?.[h.id] ? ' · -' + (!h.wajib && UZUR.includes(log.alasan?.[h.id]) ? Math.ceil(log.kena[h.id] / 2) : log.kena[h.id]) + ' HP' : '') : ok && (xp !== 10 || koin !== 1) ? '+' + xp + ' XP  +' + koin + ' koin' : '';
-    title.append(el('b', '', h.name));
+    title.append(el('b', '', namaOf(h)));
     if (when.length) title.append(el('small', '', when.join(' · ')));
     if (hasil) title.append(el('em', '', hasil));
     if (ok || missed) {
@@ -1844,9 +1865,9 @@ function renderList() {
     }
     if ((h.walk || h.strength) && ok && !mini) choose('Tadi rasanya?', [['enteng', 'Enteng'], ['pas', 'Pas'], ['berat', 'Berat']], log.feel?.[h.id], v => setFeel(h.id, v));
     if (h.wajib && ok) {
-      const cara = caraOf(log, h.id), opsi = keys => keys.map(v => [v, DATANG[v][0]]);
-      choose('Salatnya', [['jamaah', 'Berjamaah'], ['sendiri', 'Sendiri']], cara, v => setCara(h.id, v));
-      if (cara === 'jamaah') choose('Datang: adzan +10, sebelum komat +5', opsi(['adzan', 'jeda', 'komat']), came, (v, at) => setDatang(h.id, v, at));
+      const cara = caraOf(log, h.id), opsi = keys => keys.map(v => [v, datangOf(h, v)]), jumat = h.salat === 'Dzuhur' && hariJumat();
+      choose('Salatnya', jumat ? [['jamaah', 'Jumatan di masjid'], ['sendiri', 'Dzuhur di rumah']] : [['jamaah', 'Berjamaah'], ['sendiri', 'Sendiri']], cara, v => setCara(h.id, v));
+      if (cara === 'jamaah') choose(jumat ? 'Datang: sebelum khutbah +10, pas khutbah +5' : 'Datang: adzan +10, sebelum komat +5', opsi(['adzan', 'jeda', 'komat']), came, (v, at) => setDatang(h.id, v, at));
       if (cara === 'sendiri') choose('Waktunya: awal waktu +5', opsi(['awal', 'akhir']), came, (v, at) => setDatang(h.id, v, at));
     }
     // Alasan ga ngaruh ke XP; sakit, hujan, atau di perjalanan motong setengah luka
@@ -1870,10 +1891,10 @@ function renderList() {
       const box = el('div', 'sunah');
       box.append(el('small', '', 'Sunah 2 rakaat'));
       for (const [when, muakkad] of SUNAH[h.salat]) {
-        const key = h.id + ':' + when, b = el('button', muakkad ? 'muakkad' : '', (when === 'sebelum' ? 'Sebelum ' : 'Sesudah ') + h.salat);
+        const key = h.id + ':' + when, b = el('button', muakkad ? 'muakkad' : '', jumatan(h) ? (when === 'sebelum' ? 'Tahiyatul masjid' : 'Sesudah Jumat') : (when === 'sebelum' ? 'Sebelum ' : 'Sesudah ') + h.salat);
         if (!muakkad && !state.ghairu && !log?.sunah?.includes(key)) continue;
         b.setAttribute('aria-pressed', !!state.log[dayKey()]?.sunah?.includes(key));
-        b.setAttribute('aria-label', 'Sunah 2 rakaat ' + when + ' ' + h.name + (muakkad ? ', muakkad' : ', ghairu muakkad'));
+        b.setAttribute('aria-label', 'Sunah 2 rakaat ' + (jumatan(h) && when === 'sebelum' ? 'tahiyatul masjid' : when + ' ' + namaOf(h)) + (!jumatan(h) && muakkad ? ', muakkad' : ', ghairu muakkad'));
         b.onclick = () => { const r = b.getBoundingClientRect(); toggle(key, { x: r.x + r.width / 2, y: r.y + 16 }); };
         box.append(b);
       }
@@ -1881,20 +1902,20 @@ function renderList() {
     }
     const check = el('button', 'check');
     check.setAttribute('aria-pressed', ok);
-    check.setAttribute('aria-label', 'Selesai: ' + h.name);
+    check.setAttribute('aria-label', 'Selesai: ' + namaOf(h));
     check.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8l4 5L15 1"/></svg>';
     check.onclick = () => { const r = check.getBoundingClientRect(); toggle(h.id, { x: r.x + 16, y: r.y + 16 }); };
     const marks = el('div', 'pair');
     if (missed) {
       check.innerHTML = CROSS;
-      check.setAttribute('aria-label', 'Batalin tanda ga dikerjain: ' + h.name);
+      check.setAttribute('aria-label', 'Batalin tanda ga dikerjain: ' + namaOf(h));
       check.setAttribute('aria-pressed', true);
       check.onclick = () => setSkip(h.id);
     } else if (!ok && (at(h) <= mins || !h.time)) {
       // Silang baru muncul kalau jam quest-nya udah lewat
       const nope = el('button', 'nope');
       nope.innerHTML = CROSS;
-      nope.setAttribute('aria-label', 'Ga dikerjain: ' + h.name);
+      nope.setAttribute('aria-label', 'Ga dikerjain: ' + namaOf(h));
       nope.onclick = () => setSkip(h.id);
       marks.append(nope);
     }
@@ -1927,7 +1948,7 @@ function renderList() {
   }));
 
   $('progress').textContent = items.filter(h => done.includes(h.id)).length + '/' + items.length + ' · salat ' + items.filter(h => h.wajib && done.includes(h.id)).length + '/5';
-  $('note').textContent = now.getDay() % 6 === 0 ? 'Akhir pekan, quest cari kerja dan portofolio libur.' : 'Ketuk nama quest buat ubah. Yang udah dijawab, ketuk buat lihat rinciannya.';
+  $('note').textContent = now.getDay() % 6 === 0 ? 'Akhir pekan, quest cari kerja dan portofolio libur.' : hariJumat() ? 'Hari Jumat: Dzuhur diganti Salat Jumat, makan siang mundur sedikit.' : 'Ketuk nama quest buat ubah. Yang udah dijawab, ketuk buat lihat rinciannya.';
 
   $('pillars').replaceChildren(...Object.keys(CATS).filter(c => c !== 'ibadah').map(c => {
     const d = el('div', state.habits.some(h => h.cat === c && done.includes(h.id)) ? 'got ' + c : c);
@@ -2047,11 +2068,11 @@ function renderRekap() {
       yes.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8l4 5L15 1"/></svg>';
       nope.innerHTML = CROSS;
       yes.setAttribute('aria-pressed', ok); nope.setAttribute('aria-pressed', no);
-      yes.setAttribute('aria-label', 'Udah: ' + h.name); nope.setAttribute('aria-label', 'Nggak: ' + h.name);
+      yes.setAttribute('aria-label', 'Udah: ' + namaOf(h, offset)); nope.setAttribute('aria-label', 'Nggak: ' + namaOf(h, offset));
       yes.onclick = () => answer(offset, h, true);
       nope.onclick = () => answer(offset, h, false);
       pair.append(nope, yes);
-      const d = DAMAGE[tierOf(h)], text = el('span', '', h.name);
+      const d = DAMAGE[tierOf(h)], text = el('span', '', namaOf(h, offset));
       text.append(el('small', 'mono dim', h.wajib ? 'Wajib · -' + d + ' HP' : d ? '-' + d + ' HP' : 'Opsional'));
       return line(text, pair);
     }));
@@ -2403,13 +2424,13 @@ function renderLanjut(h) {
   const baris = el('div', 'item'), ic = el('span'), teks = el('div', 'title'), duo = el('div', 'duo');
   baris.style.gridTemplateColumns = '42px 1fr';
   ic.innerHTML = icon(h.cat);
-  teks.append(el('small', '', (h.time ? hhmm(jamOf(h)) : 'Kapan aja') + (!h.time || jamOf(h) > nowMins() ? h.time ? ' · Berikutnya' : '' : nowMins() - jamOf(h) > 60 ? ' · Telat, tapi masih bisa' : ' · Sekarang')), el('b', '', h.name));
+  teks.append(el('small', '', (h.time ? hhmm(jamOf(h)) : 'Kapan aja') + (!h.time || jamOf(h) > nowMins() ? h.time ? ' · Berikutnya' : '' : nowMins() - jamOf(h) > 60 ? ' · Telat, tapi masih bisa' : ' · Sekarang')), el('b', '', namaOf(h)));
   baris.append(ic, teks);
   const mulai = el('button', 'btn solid', h.strength || h.dada ? 'Mulai latihan' : h.walk ? 'Buka timer' : 'Udah beres');
   mulai.onclick = () => { const r = mulai.getBoundingClientRect(); mulaiQuest(h, { x: r.x + r.width / 2, y: r.y }); };
   duo.append(mulai);
   // Salat wajib ga ditawarin alasan atau digeser
-  if (!h.wajib) {
+  if (!h.wajib && !h.jumat) {
     const b = el('button', 'btn hitam', 'Gw punya alasan');
     b.onclick = () => bukaAlasan(h);
     duo.append(b);
@@ -2591,7 +2612,7 @@ function render() {
   $('kota').value = state.kota;
   $('kotaInfo').textContent = state.kota === 'Manual' ? 'Jam diatur sendiri' : state.kota;
   $('ghairu').textContent = state.ghairu ? 'Sembunyiin ghairu muakkad' : 'Tampilin juga ghairu muakkad';
-  $('jamSalat').textContent = state.habits.filter(h => h.salat).map(h => h.salat + ' ' + h.time.replace(':', '.')).join(' · ');
+  $('jamSalat').textContent = state.habits.filter(h => h.salat).map(h => (h.salat === 'Dzuhur' && hariJumat() ? 'Jumat' : h.salat) + ' ' + h.time.replace(':', '.')).join(' · ');
 
   renderList();
   renderCal();
@@ -2942,7 +2963,7 @@ $('batalReset').hidden = !localStorage.getItem(KEY_LAMA);
 if (state.timer && elapsed() > total() + 600) state.timer = null;
 
 // App di layar utama iPhone sering cuma dilanjutin, bukan dimuat ulang. Jadi versinya dicek tiap dibuka
-const VERSI = 'quest-v35';
+const VERSI = 'quest-v36';
 async function cekVersi() {
   if (document.hidden || !location.protocol.startsWith('http')) return;
   try {
